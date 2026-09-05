@@ -29,7 +29,7 @@ See [docs/colour-and-contrast.md](docs/colour-and-contrast.md).
 - All 1,025 species, ordered by National dex number, in 35 fixed 30-slot boxes.
 - HOME-inspired 6 × 5 storage layout, box overview and navigation.
 - Generation, name/number, and caught/missing filters that preserve slots.
-- Click/tap to mark caught; double-click/tap, long-press, Ctrl+click or Details to inspect.
+- Click/tap to mark caught, which applies immediately; long-press, Ctrl+click, Enter or the Details button to inspect.
 - Keyboard Space toggles, Enter opens details, Escape closes dialogs.
 - Local caught-state persistence, recovery backup, undo, and validated JSON merge/replace import.
 - Desktop/phone responsive views with native dialog focus handling.
@@ -54,7 +54,19 @@ Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) fir
 ```sh
 npm run tauri dev
 npm run tauri build
+npm run verify:native
 ```
+
+`npm run tauri build` produces a standalone
+`src-tauri/target/release/pokemon-tracker.exe` plus an MSI and an NSIS
+installer under `src-tauri/target/release/bundle/`.
+
+`npm run verify:native` proves the built app actually keeps a collection, which
+browser tests cannot: the browser saves to localStorage, the app saves to a file
+through Rust. It launches the real executable, clicks real tiles, reads the file
+Rust wrote, restarts the app and checks the collection came back. It snapshots
+and restores any existing save first, so running it never costs you a
+collection. `cargo test` in `src-tauri` covers the same file handling directly.
 
 Android, after installing its SDK/NDK/JDK toolchain:
 
@@ -88,8 +100,8 @@ Pokémon names and artwork belong to their respective owners. This is an unoffic
 
 ## Verification in this first build
 
-- Automated tests cover catalogue completeness, all bundled images, box boundaries, combined filters, backup validation/recovery, and single/double-press arbitration.
-- Manual browser checks cover caught persistence across reload, double-click without changing caught, Alolan Raichu's images/types/stats, and phone-width generation filtering.
+- Automated tests cover catalogue completeness, all bundled images, box boundaries, combined filters, backup validation/recovery, and press handling. Rust tests cover the native save: round-trip, backup rotation, recovery from a corrupt save, and refusal of invalid data.
+- Manual browser checks cover caught persistence across reload, Alolan Raichu's images/types/stats, and phone-width generation filtering.
 - Browser responsive checks do not substitute for native device tests.
 - The availability update passes 45 tests. Browser checks verify regional form badge changes, explanations and a phone-width panel without horizontal overflow.
 - The colour pass is verified by `npm run audit`: all 1,015 rendered text elements meet WCAG AA across 18 desktop and phone states, on both the development server and the production build, with no sideways scrolling and six distinct stat-bar colours.

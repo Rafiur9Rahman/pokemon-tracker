@@ -2,7 +2,6 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   boxOf,
   changeCaught,
-  createPressHandler,
   emptyCollection,
   matches,
   mergeCollections,
@@ -96,50 +95,5 @@ describe("Collection integrity", () => {
     ).toThrow();
     const c = changeCaught(emptyCollection(), 1);
     expect(mergeCollections(c, changeCaught(c, 2)).caught).toEqual([1, 2]);
-  });
-});
-describe("Single/double press arbitration", () => {
-  it("saves only once after a single press", () => {
-    vi.useFakeTimers();
-    const toggle = vi.fn(),
-      open = vi.fn();
-    const h = createPressHandler(toggle, open);
-    h.press(1);
-    expect(toggle).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(301);
-    expect(toggle).toHaveBeenCalledExactlyOnceWith(1);
-    expect(open).not.toHaveBeenCalled();
-  });
-  it("opens details on a double press without any intermediate toggle", () => {
-    vi.useFakeTimers();
-    const toggle = vi.fn(),
-      open = vi.fn();
-    const h = createPressHandler(toggle, open);
-    h.press(1);
-    vi.advanceTimersByTime(120);
-    h.press(1);
-    vi.advanceTimersByTime(1000);
-    expect(open).toHaveBeenCalledExactlyOnceWith(1);
-    expect(toggle).not.toHaveBeenCalled();
-  });
-  it("handles fast presses on different species independently", () => {
-    vi.useFakeTimers();
-    const toggle = vi.fn(),
-      open = vi.fn();
-    const h = createPressHandler(toggle, open);
-    h.press(1);
-    h.press(2);
-    vi.advanceTimersByTime(301);
-    expect(toggle.mock.calls).toEqual([[1], [2]]);
-    expect(open).not.toHaveBeenCalled();
-  });
-  it("cancels pending toggles when scrolling or navigating", () => {
-    vi.useFakeTimers();
-    const toggle = vi.fn();
-    const h = createPressHandler(toggle, vi.fn());
-    h.press(1);
-    h.cancel();
-    vi.runAllTimers();
-    expect(toggle).not.toHaveBeenCalled();
   });
 });

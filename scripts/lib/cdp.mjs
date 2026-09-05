@@ -41,6 +41,82 @@ async function waitForEndpoint(port, timeoutMs = 20000) {
   throw new Error(`Browser debugging port ${port} never became ready.`);
 }
 
+// Connects to a browser or WebView that is already listening on a debugging
+// port. `owned` decides whether close() also stops the process.
+async function session(endpoint, { onClose } = {}) {
+  const socket = new WebSocket(endpoint);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener("open", resolve, { once: true });
+    socket.addEventListener("error", reject, { once: true });
+  });
+
+  let nextId = 0;
+  const pending = new Map();
+  const listeners = new Map();
+  socket.addEventListener("message", (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.id !== undefined) {
+      const slot = pending.get(msg.id);
+      if (!slot) return;
+      pending.delete(msg.id);
+      if (msg.error)
+        slot.reject(new Error(`${msg.error.message} (${slot.method})`));
+      else slot.resolve(msg.result);
+      return;
+    }
+    for (const fn of listeners.get(msg.method) ?? []) fn(msg.params);
+  });
+
+  const send = (method, params = {}, sessionId) =>
+    new Promise((resolve, reject) => {
+      const id = ++nextId;
+      pending.set(id, { resolve, reject, method });
+      socket.send(JSON.stringify({ id, method, params, sessionId }));
+    });
+
+  const on = (method, fn) => {
+    if (!listeners.has(method)) listeners.set(method, new Set());
+    listeners.get(method).add(fn);
+    return () => listeners.get(method).delete(fn);
+  };
+
+  const once = (method) =>
+    new Promise((resolve) => {
+      const off = on(method, (params) => {
+        off();
+        resolve(params);
+      });
+    });
+
+  async function close() {
+    if (onClose) await onClose(send);
+    socket.close();
+    await wait(200);
+  }
+
+  return { send, on, once, close };
+}
+
+// Attaches to something already running, such as a Tauri window started with
+// WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<port>. It
+// connects to the page target rather than the browser one, because only a page
+// answers Runtime.evaluate. Leaves the process alone on close.
+export async function attach({ port = 9222, timeoutMs = 30000 } = {}) {
+  await waitForEndpoint(port, timeoutMs);
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const targets = await (
+      await fetch(`http://127.0.0.1:${port}/json/list`)
+    ).json();
+    const page = targets.find(
+      (t) => t.type === "page" && t.webSocketDebuggerUrl,
+    );
+    if (page) return session(page.webSocketDebuggerUrl);
+    await wait(300);
+  }
+  throw new Error(`No page target appeared on port ${port}.`);
+}
+
 export async function launch({ port = 9333, headless = true } = {}) {
   const profile = mkdtempSync(join(tmpdir(), "pkmn-audit-"));
   const args = [

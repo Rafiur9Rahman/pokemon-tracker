@@ -104,38 +104,3 @@ export function mergeCollections(a: Collection, b: Collection): Collection {
     updatedAt: new Date().toISOString(),
   };
 }
-// Delay a single press so a double press can open details without changing a save.
-export function createPressHandler(
-  toggle: (id: number) => void,
-  open: (id: number) => void,
-  delay = 300,
-) {
-  let pending: { id: number; timer: ReturnType<typeof setTimeout> } | null =
-    null;
-  const cancel = () => {
-    if (pending) clearTimeout(pending.timer);
-    pending = null;
-  };
-  return {
-    cancel,
-    press(id: number) {
-      if (pending?.id === id) {
-        cancel();
-        open(id);
-        return;
-      }
-      if (pending) {
-        const previous = pending.id;
-        cancel();
-        toggle(previous);
-      }
-      pending = {
-        id,
-        timer: setTimeout(() => {
-          pending = null;
-          toggle(id);
-        }, delay),
-      };
-    },
-  };
-}

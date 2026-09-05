@@ -25,7 +25,6 @@ import {
   boxOf,
   boxRange,
   changeCaught,
-  createPressHandler,
   dex,
   emptyCollection,
   generations,
@@ -339,18 +338,6 @@ export default function App() {
     },
     open: (id) => setDetails(id),
   };
-  const press = useMemo(
-    () =>
-      createPressHandler(
-        (id) => actions.current.toggle(id),
-        (id) => actions.current.open(id),
-      ),
-    [],
-  );
-  useEffect(() => () => press.cancel(), [press]);
-  useEffect(() => {
-    press.cancel();
-  }, [generation, status, search, box, press]);
   const caught = useMemo(() => new Set(collection.caught), [collection]);
   const filtered = useMemo(
     () =>
@@ -387,7 +374,6 @@ export default function App() {
   const boxTotal = slots.filter(Boolean).length;
   const boxCaught = slots.filter((s) => s && caught.has(s.id)).length;
   function changeBox(b: number) {
-    press.cancel();
     setBox(b);
     const first = catalogue.find(
       (s) => boxOf(s.id) === b && visibleIds.has(s.id),
@@ -395,7 +381,6 @@ export default function App() {
     if (first) setSelected(first.id);
   }
   function openDetails(id: number) {
-    press.cancel();
     setDetails(id);
   }
   const longPress = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -683,7 +668,7 @@ export default function App() {
               <div
                 className="box-stage"
                 onScroll={() => {
-                  press.cancel();
+                  suppress.current = true;
                   stopLong();
                 }}
               >
@@ -740,7 +725,6 @@ export default function App() {
                           onPointerLeave={stopLong}
                           onPointerCancel={() => {
                             stopLong();
-                            press.cancel();
                             suppress.current = true;
                           }}
                           onPointerMove={(e) => {
@@ -753,7 +737,6 @@ export default function App() {
                             ) {
                               stopLong();
                               suppress.current = true;
-                              press.cancel();
                             }
                           }}
                           onContextMenu={(e) => {
@@ -770,7 +753,6 @@ export default function App() {
                             }
                             if (e.key === " ") {
                               e.preventDefault();
-                              press.cancel();
                               actions.current.toggle(s.id);
                             }
                           }}
@@ -785,11 +767,7 @@ export default function App() {
                               openDetails(s.id);
                               return;
                             }
-                            if (e.detail === 0) {
-                              actions.current.toggle(s.id);
-                              return;
-                            }
-                            press.press(s.id);
+                            actions.current.toggle(s.id);
                           }}
                         >
                           <span className="tile-number">
@@ -911,8 +889,8 @@ export default function App() {
           </div>
           <div className="bottom-hint">
             <span>
-              <Info size={15} /> Tap to mark caught. Double-tap for shiny &
-              regional forms.
+              <Info size={15} /> Tap to mark caught. Hold, Ctrl+click or press
+              Enter for shiny & regional forms.
             </span>
             <span className="legend">
               <i /> Missing <i className="caught" /> Caught
@@ -946,7 +924,6 @@ export default function App() {
           className="undo-button"
           onClick={() => {
             const prior = undo;
-            press.cancel();
             setUndo(null);
             commit({ ...prior, updatedAt: new Date().toISOString() }, false);
             setNotice("Last collection change undone.");
@@ -1060,7 +1037,6 @@ export default function App() {
             <button
               className="primary"
               onClick={() => {
-                press.cancel();
                 commit(mergeCollections(current.current, pendingImport));
                 setPendingImport(null);
                 setNotice("Backup merged.");
@@ -1071,7 +1047,6 @@ export default function App() {
             <button
               className="secondary"
               onClick={() => {
-                press.cancel();
                 commit({
                   ...pendingImport,
                   updatedAt: new Date().toISOString(),
@@ -1099,7 +1074,6 @@ export default function App() {
             <button
               className="danger"
               onClick={() => {
-                press.cancel();
                 commit(emptyCollection());
                 setResetConfirm(false);
                 setNotice("Collection reset. You can undo this change.");

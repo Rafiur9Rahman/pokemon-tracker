@@ -55,13 +55,25 @@ it("a real single click saves caught state and undo restores it", async () => {
     expect(mocks.save.mock.calls.at(-1)?.[0].caught).toEqual([]),
   );
 });
-it("double pressing opens details and never saves a catch", async () => {
+it("a second press unmarks rather than opening details", async () => {
+  await start();
+  const tile = () => screen.getByRole("button", { name: /^Raichu, #0026/ });
+  fireEvent.click(tile(), { detail: 1 });
+  await waitFor(() =>
+    expect(mocks.save.mock.calls.at(-1)?.[0].caught).toEqual([26]),
+  );
+  fireEvent.click(tile(), { detail: 2 });
+  await waitFor(() =>
+    expect(mocks.save.mock.calls.at(-1)?.[0].caught).toEqual([]),
+  );
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+it("ctrl-clicking opens details without marking caught", async () => {
   await start();
   const tile = screen.getByRole("button", {
     name: "Raichu, #0026, not caught",
   });
-  fireEvent.click(tile, { detail: 1 });
-  fireEvent.click(tile, { detail: 2 });
+  fireEvent.click(tile, { detail: 1, ctrlKey: true });
   expect(
     screen.getByRole("dialog", { name: "#0026 · Pokémon details" }),
   ).toBeTruthy();
