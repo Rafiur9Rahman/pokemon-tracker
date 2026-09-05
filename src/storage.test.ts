@@ -5,7 +5,12 @@ vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
 }));
 import { loadCollection, saveCollection } from "./storage";
-import { changeCaught, emptyCollection } from "./domain";
+import {
+  caughtIds,
+  changeCaught,
+  emptyCollection,
+  parseCollection,
+} from "./domain";
 const key = "pokemon-tracker.collection.v1";
 beforeEach(() => localStorage.clear());
 describe("Browser persistence", () => {
@@ -33,8 +38,9 @@ describe("Browser persistence", () => {
     localStorage.setItem(key, "broken");
     localStorage.setItem(key + ".backup", JSON.stringify(c));
     await saveCollection(changeCaught(c, 2));
-    expect(JSON.parse(localStorage.getItem(key + ".backup")!).caught).toEqual([
-      1,
-    ]);
+    const backup = parseCollection(
+      JSON.parse(localStorage.getItem(key + ".backup")!),
+    );
+    expect([...caughtIds(backup)]).toEqual([1]);
   });
 });

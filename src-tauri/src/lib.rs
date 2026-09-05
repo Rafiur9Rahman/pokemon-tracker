@@ -1,11 +1,27 @@
 use tauri::Manager;
 use serde::{Serialize, Deserialize};
-use std::{fs, io::Write, path::Path, sync::Mutex};
+use std::{collections::HashMap, fs, io::Write, path::Path, sync::Mutex};
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-#[serde(rename_all = "camelCase")]
-struct Collection { version:u32, caught:Vec<u32>, updated_at:String }
+struct Entry { c:bool, t:f64 }
+// Version 1 saves are still on disk from earlier builds, so both shapes have to
+// load. Only version 2 is ever written; upgrading is the frontend's job, which
+// keeps one copy of the migration rather than two that can drift apart.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(untagged)]
+enum Collection {
+ V2 { version:u32, entries:HashMap<String,Entry>, #[serde(rename="updatedAt")] updated_at:String },
+ V1 { version:u32, caught:Vec<u32>, #[serde(rename="updatedAt")] updated_at:String },
+}
 fn validate(data:&Collection)->Result<(),String>{
- if data.version!=1 || data.caught.len()>1025 || data.caught.iter().any(|id|*id<1||*id>1025) || data.caught.iter().collect::<std::collections::HashSet<_>>().len()!=data.caught.len() {return Err("Invalid collection".into());} Ok(())
+ let ok = match data {
+  Collection::V2 { version, entries, .. } =>
+   *version==2 && entries.len()<=1025 && entries.iter().all(|(id,e)|
+    matches!(id.parse::<u32>(), Ok(n) if (1..=1025).contains(&n)) && e.t.is_finite()),
+  Collection::V1 { version, caught, .. } =>
+   *version==1 && caught.len()<=1025 && caught.iter().all(|id|(1..=1025).contains(id))
+    && caught.iter().collect::<std::collections::HashSet<_>>().len()==caught.len(),
+ };
+ if ok { Ok(()) } else { Err("Invalid collection".into()) }
 }
 #[derive(Serialize)]
 struct Loaded {data:Option<Collection>,recovered:bool}
@@ -61,11 +77,27 @@ mod tests {
     }
 
     fn collection(caught: &[u32]) -> Collection {
-        Collection {
-            version: 1,
-            caught: caught.to_vec(),
+        Collection::V2 {
+            version: 2,
+            entries: caught
+                .iter()
+                .map(|id| (id.to_string(), Entry { c: true, t: 1.0 }))
+                .collect(),
             updated_at: "2026-09-05T12:00:00.000Z".into(),
         }
+    }
+
+    fn ids(collection: &Collection) -> Vec<u32> {
+        let mut found: Vec<u32> = match collection {
+            Collection::V2 { entries, .. } => entries
+                .iter()
+                .filter(|(_, e)| e.c)
+                .map(|(id, _)| id.parse().unwrap())
+                .collect(),
+            Collection::V1 { caught, .. } => caught.clone(),
+        };
+        found.sort_unstable();
+        found
     }
 
     #[test]
@@ -93,8 +125,8 @@ mod tests {
         save_to(&dir, &collection(&[1, 2])).unwrap();
         let backup: Collection =
             serde_json::from_slice(&fs::read(dir.join("collection.backup.json")).unwrap()).unwrap();
-        assert_eq!(backup.caught, vec![1]);
-        assert_eq!(load_from(&dir).unwrap().data.unwrap().caught, vec![1, 2]);
+        assert_eq!(ids(&backup), vec![1]);
+        assert_eq!(ids(&load_from(&dir).unwrap().data.unwrap()), vec![1, 2]);
     }
 
     #[test]
@@ -104,7 +136,7 @@ mod tests {
         save_to(&dir, &collection(&[1, 2])).unwrap();
         fs::write(dir.join("collection.json"), b"{ not json").unwrap();
         let loaded = load_from(&dir).expect("the backup should still load");
-        assert_eq!(loaded.data.unwrap().caught, vec![1]);
+        assert_eq!(ids(&loaded.data.unwrap()), vec![1]);
         assert!(loaded.recovered, "the caller must be told it fell back");
     }
 
@@ -123,10 +155,10 @@ mod tests {
     fn corrupt_saves_are_refused_rather_than_stored() {
         let dir = scratch("refuse");
         for bad in [
-            Collection { version: 2, ..collection(&[1]) },
+            Collection::V2 { version: 3, entries: HashMap::new(), updated_at: "x".into() },
             collection(&[0]),
             collection(&[1026]),
-            collection(&[5, 5]),
+            Collection::V1 { version: 1, caught: vec![5, 5], updated_at: "x".into() },
         ] {
             assert!(save_to(&dir, &bad).is_err(), "{bad:?} should be refused");
         }
@@ -138,7 +170,19 @@ mod tests {
         let dir = scratch("refuse-keeps");
         save_to(&dir, &collection(&[1, 2, 3])).unwrap();
         assert!(save_to(&dir, &collection(&[9999])).is_err());
-        assert_eq!(load_from(&dir).unwrap().data.unwrap().caught, vec![1, 2, 3]);
+        assert_eq!(ids(&load_from(&dir).unwrap().data.unwrap()), vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn a_version_one_save_from_an_older_build_still_loads() {
+        let dir = scratch("v1");
+        fs::write(
+            dir.join("collection.json"),
+            br#"{"version":1,"caught":[1,4],"updatedAt":"2026-09-05T12:00:00.000Z"}"#,
+        )
+        .unwrap();
+        let loaded = load_from(&dir).expect("an older save must not be rejected");
+        assert_eq!(ids(&loaded.data.unwrap()), vec![1, 4]);
     }
 
     #[test]

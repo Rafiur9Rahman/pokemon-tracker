@@ -58,6 +58,26 @@ TOOLCHAIN INSTALLED ON THIS PC
   starts by installing those. Note JDK 25 may be newer than the Android Gradle
   Plugin supports; a 17 or 21 JDK may be needed alongside it.
 
+SYNC / ACCOUNTS - CODE IS READY, SUPABASE SIDE IS NOT DONE
+The whole code side is written and tested. What remains is dashboard work,
+walked through step by step in docs/sync-setup.md. Until the two environment
+variables exist the app behaves exactly as before: no account, saved on the
+device, fully offline. Sync cannot break that path.
+- Save format is now version 2: each species carries its own timestamp, so
+  merging keeps whichever decision is newer. A single collection timestamp
+  could only pick one device wholesale and silently drop the other's catches,
+  and a union of caught lists can never express un-catching.
+- Version 1 saves still load, in both TypeScript and Rust, and upgrade on read.
+- src/sync.ts holds the client. supabase/schema.sql is the SQL to run.
+  Settings shows sign-in controls only when sync is configured.
+- WARNING: none of the Supabase path has been executed. There were no
+  credentials to test with. The offline path is covered by 57 JS tests and 9
+  Rust tests; the sign-in and sync round trip is unverified. Expect to debug it.
+- Free Supabase projects pause after inactivity, which can make the first
+  request slow or fail. Check before relying on it.
+- Not done yet: account deletion, and desktop sign-in (Tauri needs the system
+  browser plus a deep link back). Do desktop after the web flow is proven.
+
 OPEN ITEMS (small, not tied to a milestone)
 0. NAME: the app is now Dexkeeper. dexkeeper.app was unregistered when checked
    on 5 September 2026; dexkeeper.com was taken. All naming lives in

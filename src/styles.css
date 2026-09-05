@@ -2502,3 +2502,20 @@ select:focus-visible {
     gap: 6px;
   }
 }
+/* Account controls, only rendered when sync is configured. */
+.sync-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
+}
+.sync-panel p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.sync-panel b {
+  color: var(--ink);
+}

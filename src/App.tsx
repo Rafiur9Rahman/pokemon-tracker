@@ -43,6 +43,8 @@ import {
 import {
   boxOf,
   boxRange,
+  caughtCount,
+  caughtIds,
   changeCaught,
   dex,
   emptyCollection,
@@ -55,6 +57,14 @@ import {
   type Species,
 } from "./domain";
 import { exportCollection, loadCollection, saveCollection } from "./storage";
+import {
+  currentUser,
+  onAuthChange,
+  reconcile,
+  signIn,
+  signOut,
+  syncConfigured,
+} from "./sync";
 const catalogue = data as Species[];
 const roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 const statNames = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
@@ -298,6 +308,8 @@ export default function App() {
       // Nothing to do: it will simply be offered again next time.
     }
   }
+  const [account, setAccount] = useState<string | null>(null);
+  const [syncState, setSyncState] = useState("");
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState("");
   const [undo, setUndo] = useState<Collection | null>(null);
@@ -328,6 +340,42 @@ export default function App() {
       active = false;
     };
   }, []);
+  // Merge with the server whenever an account appears, and again on request.
+  // Local stays authoritative: this only ever commits a merge of the two, so a
+  // failure here can never lose what is on this device.
+  const syncNow = useRef(async (_reason: string) => {});
+  syncNow.current = async (reason: string) => {
+    if (!syncConfigured || !account) return;
+    setSyncState(reason);
+    try {
+      const merged = await reconcile(current.current);
+      commit(merged, false);
+      setSyncState("Synced just now");
+    } catch (e) {
+      setSyncState(`Not synced: ${(e as Error).message}`);
+    }
+  };
+  useEffect(() => {
+    if (!syncConfigured) return;
+    let active = true;
+    let stop = () => {};
+    currentUser().then((u) => {
+      if (active) setAccount(u?.email ?? u?.id ?? null);
+    });
+    onAuthChange((u) => {
+      if (active) setAccount(u?.email ?? u?.id ?? null);
+    }).then((off) => {
+      if (active) stop = off;
+      else off();
+    });
+    return () => {
+      active = false;
+      stop();
+    };
+  }, []);
+  useEffect(() => {
+    if (account && ready) void syncNow.current("Syncing…");
+  }, [account, ready]);
   useEffect(() => {
     if (!notice) return;
     const t = setTimeout(() => setNotice(""), 6000);
@@ -366,7 +414,8 @@ export default function App() {
     },
     open: (id) => setDetails(id),
   };
-  const caught = useMemo(() => new Set(collection.caught), [collection]);
+  const caught = useMemo(() => caughtIds(collection), [collection]);
+  const total = caught.size;
   const filtered = useMemo(
     () =>
       catalogue.filter((s) =>
@@ -579,26 +628,24 @@ export default function App() {
               <div>
                 <span className="section-label">POKÉMON CAUGHT</span>
                 <div className="big-number">
-                  {collection.caught.length}
+                  {total}
                   <span>/ 1,025</span>
                 </div>
               </div>
               <div className="summary-percent">
-                {((collection.caught.length / 1025) * 100).toFixed(1)}%
-                <small>complete</small>
+                {((total / 1025) * 100).toFixed(1)}%<small>complete</small>
               </div>
             </div>
             <div className="summary-progress">
               <div className="progress-track">
                 <i
                   style={{
-                    width: `${(collection.caught.length / 1025) * 100}%`,
+                    width: `${(total / 1025) * 100}%`,
                   }}
                 />
               </div>
               <span>
-                {1025 - collection.caught.length} more to discover{" "}
-                <Sparkles size={13} />
+                {1025 - total} more to discover <Sparkles size={13} />
               </span>
             </div>
             <div className="summary-stat">
@@ -611,14 +658,11 @@ export default function App() {
             <div className="summary-stat">
               <span className="section-label">YOUR NEXT MILESTONE</span>
               <strong>
-                {Math.min(
-                  1025,
-                  Math.floor(collection.caught.length / 100 + 1) * 100,
-                )}{" "}
+                {Math.min(1025, Math.floor(total / 100 + 1) * 100)}{" "}
                 <small>caught</small>
               </strong>
               <span>
-                {collection.caught.length === 1025
+                {total === 1025
                   ? "Your Pokédex is complete!"
                   : "Every catch counts."}
               </span>
@@ -1105,6 +1149,53 @@ export default function App() {
             >
               <Info size={17} /> Show the introduction again
             </button>
+            {syncConfigured && (
+              <div className="sync-panel">
+                {account ? (
+                  <>
+                    <p>
+                      Signed in as <b>{account}</b>. Your collection syncs to
+                      your other devices.
+                    </p>
+                    {syncState && <p className="micro">{syncState}</p>}
+                    <button
+                      className="secondary"
+                      onClick={() => void syncNow.current("Syncing…")}
+                    >
+                      Sync now
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        void signOut();
+                        setSyncState("");
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Sign in to use the same collection on another device.
+                      Optional: everything works without an account.
+                    </p>
+                    <button
+                      className="secondary"
+                      onClick={() => void signIn("github")}
+                    >
+                      Continue with GitHub
+                    </button>
+                    <button
+                      className="secondary"
+                      onClick={() => void signIn("google")}
+                    >
+                      Continue with Google
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
             <button className="primary" onClick={doExport}>
               <Download size={17} /> Export collection
             </button>
@@ -1135,8 +1226,8 @@ export default function App() {
           <div className="settings-body">
             <p>
               This backup contains{" "}
-              <strong>{pendingImport.caught.length} caught Pokémon</strong>.
-              Your current collection has {collection.caught.length}.
+              <strong>{caughtCount(pendingImport)} caught Pokémon</strong>. Your
+              current collection has {total}.
             </p>
             <p>
               Merge keeps Pokémon caught in either collection. Replace uses only
@@ -1175,9 +1266,8 @@ export default function App() {
         >
           <div className="settings-body">
             <p>
-              This will mark all {collection.caught.length} caught Pokémon as
-              missing on this device. Export a backup first if you want to keep
-              your progress.
+              This will mark all {total} caught Pokémon as missing on this
+              device. Export a backup first if you want to keep your progress.
             </p>
             <button
               className="danger"

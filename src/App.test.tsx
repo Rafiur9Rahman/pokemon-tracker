@@ -9,12 +9,15 @@ import {
   act,
 } from "@testing-library/react";
 import App from "./App";
+import { caughtIds } from "./domain";
+const savedIds = () =>
+  [...caughtIds(mocks.save.mock.calls.at(-1)![0])].sort((a, b) => a - b);
 const mocks = vi.hoisted(() => ({
   save: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("./storage", () => ({
   loadCollection: async () => ({
-    collection: { version: 1, caught: [], updatedAt: "2026-09-05T00:00:00Z" },
+    collection: { version: 2, entries: {}, updatedAt: "2026-09-05T00:00:00Z" },
   }),
   saveCollection: mocks.save,
   exportCollection: vi.fn(),
@@ -51,23 +54,17 @@ it("a real single click saves caught state and undo restores it", async () => {
     { detail: 1 },
   );
   await waitFor(() => expect(mocks.save).toHaveBeenCalled());
-  expect(mocks.save.mock.calls.at(-1)?.[0].caught).toEqual([1]);
+  expect(savedIds()).toEqual([1]);
   fireEvent.click(screen.getByRole("button", { name: "Undo last change" }));
-  await waitFor(() =>
-    expect(mocks.save.mock.calls.at(-1)?.[0].caught).toEqual([]),
-  );
+  await waitFor(() => expect(savedIds()).toEqual([]));
 });
 it("a second press unmarks rather than opening details", async () => {
   await start();
   const tile = () => screen.getByRole("button", { name: /^Raichu, #0026/ });
   fireEvent.click(tile(), { detail: 1 });
-  await waitFor(() =>
-    expect(mocks.save.mock.calls.at(-1)?.[0].caught).toEqual([26]),
-  );
+  await waitFor(() => expect(savedIds()).toEqual([26]));
   fireEvent.click(tile(), { detail: 2 });
-  await waitFor(() =>
-    expect(mocks.save.mock.calls.at(-1)?.[0].caught).toEqual([]),
-  );
+  await waitFor(() => expect(savedIds()).toEqual([]));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 it("ctrl-clicking opens details without marking caught", async () => {
