@@ -1,0 +1,90 @@
+# Pokémon Tracker / Pokéfolio
+
+A mobile-first personal National Pokédex tracker. React + TypeScript provide the shared interface; the Tauri 2 shell targets Windows, Android and iOS.
+
+## Run the working preview
+
+Node.js 22 is available on the development PC. From this project folder:
+
+```sh
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:1420. This is the development preview of the shared interface, not an installed native app. Keep the development server running while using it. Use the same address each time to retain the browser preview's local collection.
+
+```sh
+npm test
+npm run build
+```
+
+## Implemented
+
+- All 1,025 species, ordered by National dex number, in 35 fixed 30-slot boxes.
+- HOME-inspired 6 × 5 storage layout, box overview and navigation.
+- Generation, name/number, and caught/missing filters that preserve slots.
+- Click/tap to mark caught; double-click/tap, long-press, Ctrl+click or Details to inspect.
+- Keyboard Space toggles, Enter opens details, Escape closes dialogs.
+- Local caught-state persistence, recovery backup, undo, and validated JSON merge/replace import.
+- Desktop/phone responsive views with native dialog focus handling.
+- 1,082 species/form records with bundled regular/shiny sprites. Regional variants remain details-only; costume, Totem and battle-mode references are excluded.
+- Form-specific stats, types, abilities, measurements and related-species links.
+- Per-form support for all six mainline Switch game groups, backed by 10 individual-game records per form. Tap a badge for support, DLC/Pokédex context, transfer restrictions and source evidence. No Champions.
+
+## Still to implement or validate
+
+- Detailed catch locations, comprehensive version-exclusive acquisition routes and event schedules. Badges now confirm game support; they do not promise a wild encounter or unconditional HOME transfer.
+- Curated game-specific competitive builds, held items, nature/EV/IV recommendations and detailed evolution conditions/items.
+- Native compilation, installation and real Android/iPhone testing. Rust, Windows C++ Build Tools and the Android SDK were not found on this PC during initial setup.
+- Native mobile file export/import adapters if the webview does not support the file picker or share/download fallback. Browser import/export is implemented; native file flows need device verification.
+- Native signing, packaging and release configuration. App icon assets are generated for all target platforms.
+- Persistent view preferences, accessible large-text list mode and mobile system Back navigation.
+- Optional cloud sync (currently each installation has its own collection).
+
+## Native development
+
+Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) first. The checked-in Rust shell exposes only collection load/save commands and writes a temporary file plus previous valid backup in the private application-data folder. The browser preview uses a separate localStorage save.
+
+```sh
+npm run tauri dev
+npm run tauri build
+```
+
+Android, after installing its SDK/NDK/JDK toolchain:
+
+```sh
+npm run tauri android init
+npm run tauri android dev
+```
+
+For the user's MacBook, transfer the project excluding `node_modules`, `.cache`, `dist`, and `src-tauri/target`. Keep `public/sprites` and `src/data`. Install Node, Rust, Xcode and the Tauri iOS prerequisites, then:
+
+```sh
+npm install
+npm run tauri ios init
+npm run tauri ios dev
+```
+
+Configure the Apple development team and signing on the Mac. The shared interface and collection logic transfer unchanged; this first version has not been compiled on iOS.
+
+## Data
+
+`npm run data` downloads and validates the catalogue and sprites, using `.cache/data` to avoid repeated metadata requests. The current release intentionally caps the catalogue at #1025. All bundled sprite files are checked by the tests. To refresh source metadata, remove only the specific cached CSV files that should be refreshed before rerunning the script.
+
+- [PokéAPI data](https://github.com/PokeAPI/pokeapi)
+- [PokéAPI sprites](https://github.com/PokeAPI/sprites)
+- [PokéAPI documentation](https://pokeapi.co/docs/v2)
+- [PKHeX game/form support tables](https://github.com/kwsch/PKHeX)
+
+Availability generation, pinned input provenance, source license and limitations are documented in [docs/availability-data.md](docs/availability-data.md). Run `npm run availability:fetch` followed by `npm run availability:build` to regenerate the pinned dataset. Caught saves are independent of these data updates.
+
+Pokémon names and artwork belong to their respective owners. This is an unofficial personal tracker and does not connect to Pokémon HOME or game save files.
+
+## Verification in this first build
+
+- Automated tests cover catalogue completeness, all bundled images, box boundaries, combined filters, backup validation/recovery, and single/double-press arbitration.
+- Manual browser checks cover caught persistence across reload, double-click without changing caught, Alolan Raichu's images/types/stats, and phone-width generation filtering.
+- Browser responsive checks do not substitute for native device tests.
+- The availability update passes 45 tests. Browser checks verify regional form badge changes, explanations and a phone-width panel without horizontal overflow.
+
+See `pokemon-tracker-plan.txt` for the complete phased plan.

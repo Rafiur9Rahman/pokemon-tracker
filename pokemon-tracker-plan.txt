@@ -1,0 +1,333 @@
+POKEMON TRACKER - IMPLEMENTATION PLAN
+Prepared: 5 September 2026
+
+1. GOAL
+Create a mobile-first app for Android and iPhone, plus a Windows desktop app,
+sharing one codebase. Present a complete National Pokedex in number order.
+Track one caught/not-caught status per species,
+filter by generation, and inspect stats, useful items, and shiny pictures.
+Implementation has started. See the progress section at the end of this document
+and README.md for the working preview and remaining native-release requirements.
+
+2. POKEMON INCLUDED
+- Initial catalogue: National Pokedex #0001 Bulbasaur through #1025 Pecharunt,
+  covering Generations I-IX, based on the official Pokedex checked for this plan.
+- Keep one box entry per species, using its default appearance. Regional variants
+  and their shiny pictures appear in details, not as extra box entries or separate
+  caught records. Mega, Gigantamax, and other non-regional forms remain out of scope.
+- Include distinct species even when related to older Pokemon, including new
+  evolutions, Paradox Pokemon, and convergent species with their own dex numbers.
+- Derive generation membership from species data. Make future catalogue updates
+  additive so new Pokemon never erase existing caught records.
+
+3. MAIN SCREEN AND BOXES
+- Header: app name, overall caught count, completion percentage, search field.
+- Filters: All generations or a selected generation; All / Caught / Missing.
+- Search by Pokemon name or National Pokedex number; combine with filters.
+- Show Pokemon in ascending National Pokedex order at all times.
+- Follow the Pokemon HOME box-system feel: 30 compact sprite slots in six columns
+  by five rows on phone and desktop, with a selected box, Previous/Next controls,
+  and a box overview/selector. Use an original visual design.
+- Show one box by default; offer a multi-box overview on desktop. Keep names and
+  secondary details in a selected-Pokemon area on small screens. Support safe
+  areas, readable touch targets, and an accessible list for larger text sizes.
+- Preserve fixed National dex order; manual dragging/rearranging is not required.
+- Use labels 1-30, 31-60, 61-90, etc. This interprets the requested 0-30,
+  30-60 grouping as 30 Pokemon per box without overlapping numbers: the National
+  Pokedex starts at 1, and Pokemon #30 must only appear once.
+- Box number = floor((National Pokedex number - 1) / 30) + 1.
+- With 1,025 species there are 35 boxes. The last is labelled 1021-1050,
+  contains #1021-1025, and has 25 unused slots clearly shown as empty.
+- Box headers display range and caught count, such as 'Box 1 | 1-30 | 12/30'.
+- Filtering preserves each Pokemon's original box and slot. Hide nonmatching
+  tiles and completely unmatched boxes; show placeholders in remaining boxes
+  so filtering never changes where a Pokemon belongs.
+- Include a box jump selector and a clear-filters button.
+
+4. CATCHING INTERACTIONS
+- Single-click or tap a Pokemon icon to toggle caught status.
+- Double-click or double-tap opens details, including shiny and regional pictures,
+  without changing caught status. Briefly defer the single-press toggle until the
+  double-press window expires; cancel it if a second press opens details. Never
+  save a transient caught change from the first half of a double-press.
+- Long-press also opens details. Scrolling, changing boxes, or opening details
+  through another control cancels pending taps to prevent accidental toggles.
+- Include a visible Details action for the selected Pokemon on phones, so neither
+  long-press nor a tiny secondary icon is required. Aim for 44-48 logical-pixel
+  touch targets and adapt text to the user's font size.
+- Uncaught: muted image. Caught: full-colour image, checkmark, and visible label.
+  Status must remain understandable without relying on colour alone.
+- Save every change automatically and provide an Undo action for the last toggle.
+- Ctrl+click opens details without changing caught status. Also provide a visible
+  details button and right-click support so the action is easy to discover.
+- Keyboard: Tab to navigate, Space to toggle, Enter to open details, Escape to
+  close details. Provide clear focus indicators and accessible button labels.
+
+5. POKEMON DETAILS
+Open a side panel on desktop and a full-screen details page on mobile, preserving
+the current filters, box, and scroll position. Mobile Back returns to that box.
+Display:
+- Name, dex number, generation, typing, and normal and shiny pictures side by side.
+- Regional form selector: Original, Alolan, Galarian, Hisuian, and Paldean, only
+  where applicable; include named regional subvariants where necessary.
+- Selecting a form updates its normal/shiny pictures, typing, stats, abilities,
+  evolution information, recommendations, and Switch game badges. Missing form
+  data must not silently fall back to the original form's stats or availability.
+- Regional evolutions with their own dex numbers keep their own box entries.
+- HP, Attack, Defense, Special Attack, Special Defense, Speed, and base-stat total.
+- Abilities, including hidden abilities, with explanations where available.
+- Evolution information, including required evolution items when applicable.
+- A 'Recommended build' section for nature, ability, held item, EVs, IV targets,
+  and moves, with the selected game and battle format shown prominently.
+
+Interpretation of 'best stats and items':
+- Base stats are factual species information. Competitive builds depend on game,
+  format, and role, so do not present one universal best build for every Pokemon.
+- Provide a game/format selector in the build section. Start with a clearly named
+  supported format and expand coverage after the basic tracker works.
+- Use curated, source-linked recommendations and record when each was checked.
+  Distinguish recommended held items from items wild Pokemon can carry.
+- Show 'No verified build available for this format' where coverage is missing;
+  never invent recommendations. The general stats and shiny pictures still work.
+- Optional stat calculator: level 50/100, nature, IVs, and EVs. Validate legal EV
+  limits. Label theoretical maximum individual stats separately from an achievable
+  complete build, since every stat cannot receive maximum EV investment together.
+- If shiny artwork is unavailable, use a shiny sprite; otherwise show an honest
+  unavailable placeholder rather than recolouring a normal image.
+
+SWITCH GAME AVAILABILITY
+- Show compact game codes beside the selected Pokemon in the box view and on the
+  side of desktop details (below the pictures on mobile). Avoid cramming every
+  game badge into every small grid slot.
+- Supported display codes:
+    L P/E = Let's Go, Pikachu! / Let's Go, Eevee!
+    SW/SH = Sword / Shield
+    BD/SP = Brilliant Diamond / Shining Pearl
+    PLA   = Legends: Arceus
+    S/V   = Scarlet / Violet
+    LZA   = Legends: Z-A
+- Show only mainline Switch games, including Let's Go and the Legends games.
+  Exclude Champions (no CH badge), US/UM, other older games, GO, and spin-offs.
+  Add future mainline Switch titles after verification.
+- A badge means the selected species/form can be used in that game. Tapping it
+  shows the full name and how it is obtained: catch, gift, evolution, trade,
+  HOME transfer, DLC, or event. Being usable is not the same as being wild-catchable.
+- Store availability per individual game and form. Combine paired codes only if
+  both support that form; otherwise show the individual code (SW, SH, BD, SP,
+  S, V, L P, or L E). Explain differing version-exclusive obtainability separately.
+- Verify game/form compatibility from sourced records, including DLC and updates;
+  do not infer it from generation, Pokedex inclusion, or wild encounter lists alone.
+- Record sources, review dates, and transfer restrictions. Mark missing verification
+  as Unknown, not Unavailable. Species-level badges do not guarantee transfer of
+  a specific owned Pokemon whose origin/history may introduce restrictions.
+
+6. SAVING AND BACKUP
+- No account required. Store caught status locally, keyed by National dex number.
+- Persist window preferences, selected filters, and last viewed box.
+- Keep data in each platform's private application-data directory.
+- Write saves atomically, retain a previous valid backup, and use a versioned schema.
+- Provide Export backup and Import backup as JSON, with validation and a preview
+  of whether the import will merge or replace progress before applying it.
+- Confirm destructive actions such as resetting the collection.
+- Normal app updates must preserve progress. Uninstalling, clearing app data, or
+  changing phones can remove local saves; exported backups provide recovery.
+- Use the same backup format on phones and desktop, allowing manual transfer.
+  The first release does not automatically synchronize devices. A shared codebase
+  does not imply a shared save: automatic sync is a separate optional phase.
+
+7. PROPOSED TECHNICAL APPROACH
+- Replace the previous Electron-only proposal with Tauri 2, React, and TypeScript.
+  Tauri packages a shared interface for Android, iOS, and Windows. Design the
+  interface for phones first, then expand it for mouse and keyboard on desktop.
+- React handles screens and reusable components; TypeScript handles catalogue,
+  filtering, box assignment, collection state, and stat calculations. A small Rust
+  layer handles native persistence and tightly scoped platform operations.
+- Keep native operations behind a storage/platform interface. Validate mobile
+  support for file pickers and sharing early; add platform adapters where needed.
+  Use only the minimum Tauri permissions required for saving and backup transfer.
+- Proposed project structure:
+    src/components/   Pokemon tiles, box grids, filters, progress, stats
+    src/screens/      Collection, Pokemon details, settings and backups
+    src/domain/       Species models, box rules, filtering, caught-state logic
+    src/services/     Catalogue access, storage interface, image caching
+    src/data/         Validated catalogue and sourced build recommendations
+    src-tauri/        Native shell, persistence, platform configuration
+    scripts/          Catalogue and asset preparation/validation
+    tests/            Behaviour tests and catalogue consistency checks
+- Use PokéAPI species data for canonical numbering and generation membership,
+  and resolve each species' default variety for stats, abilities, and pictures.
+  Do not build the catalogue from all Pokemon forms, which would create duplicates.
+- Add regional varieties in a separate form-details table linked to the species,
+  plus a sourced game/form availability table. PokéAPI alone is not a complete
+  game compatibility source. Keep caught state keyed to species, not form.
+- Build and validate a local catalogue ahead of release; bundle basic metadata and
+  thumbnail assets so startup and caught tracking do not require internet access.
+- Cache downloaded detail images. Use bounded downloads, retry failed requests,
+  and show placeholders without blocking the rest of the app.
+- Maintain competitive build recommendations as a separate, sourced dataset.
+  PokéAPI is not a source of universally optimal competitive builds.
+- Load images lazily and render only nearby boxes if necessary for smooth scrolling.
+- Review asset-source usage requirements and include credits before distribution.
+
+8. IMPLEMENTATION PHASES AND HOW I CAN CODE THEM
+Phase 1 - Shared foundation and platform proof
+  I can create the Tauri/React/TypeScript project, responsive navigation, shared
+  models, and storage interface. Build a small screen that saves and reloads one
+  caught record on Windows and Android before developing the full catalogue.
+  Verify mobile backup export/import with a native picker or sharing adapter.
+  Deliverable: an app shell that launches and saves on both initial platforms.
+  Gate: an iOS build check on a Mac when a Mac build environment is available.
+
+Phase 2 - Complete catalogue and mobile-first boxes
+  I can write the data preparation script, select default species appearances,
+  validate the numbering, cache thumbnails, and build all 35 boxes. Add generation
+  and status filters, search, box navigation, and phone/desktop layouts.
+  Deliverable: every supported species is browsable in the correct box and order.
+
+Phase 3 - Caught tracking and dependable saves
+  I can implement tap/click toggles, undo, progress counts, immediate local saves,
+  backup recovery, and JSON import/export. Implement identical save schemas on
+  desktop and mobile and test moving a backup between them.
+  Deliverable: a useful offline tracker whose progress survives restarts.
+
+Phase 4 - Details, regional variants, shiny images, and Switch badges
+  I can add double-press, long-press, Ctrl+click, and accessible Details controls,
+  with gesture handling that prevents accidental caught changes, then build
+  the phone details page and desktop panel using shared components. Add stats,
+  abilities, evolutions, regional selectors, normal/shiny images for each form,
+  and missing-image fallbacks. Build verified Switch game/form compatibility data
+  and display the requested codes with version, DLC, event, and transfer notes.
+  Deliverable: all species have factual details; opening details never toggles caught.
+
+Phase 5 - Recommended items and builds
+  Choose the first supported game and battle format. I can create the curated
+  recommendation schema and display nature, EVs, IVs, abilities, held items, and
+  moves with sources. Add a stat calculator if desired, and mark missing coverage.
+  Deliverable: clearly contextualized recommendations with verified source links.
+
+Phase 6 - Device testing and installable releases
+  I can run catalogue and state tests, check responsive layouts, profile scrolling,
+  and test airplane mode, app restart, interrupted saves, touch gestures, keyboard
+  use, and backup transfer. Produce a Windows installer and Android test APK when
+  the required toolchains are available. Prepare the iOS project for Mac builds.
+  Deliverable: tested desktop and mobile packages with installation instructions;
+  explicitly record which real devices and simulators were actually tested.
+
+Phase 7 - Optional automatic device synchronization
+  If requested, I can add sign-in and a hosted sync service while preserving offline
+  use. Track per-Pokemon changes, including marking a Pokemon uncaught, and define
+  conflict handling for concurrent edits. Test retries, account isolation, device
+  clock differences, and resets so stale devices do not restore deleted progress.
+  Deliverable: the same collection stays synchronized across phone and desktop.
+  This phase requires a chosen hosting service and account setup; it is not needed
+  to use the first release or transfer backups manually.
+
+BUILD ENVIRONMENT AND RELEASE DEPENDENCIES
+- On this Windows PC: Node.js, Rust, Microsoft C++ Build Tools and WebView2 for
+  desktop; Android Studio, Android SDK/NDK and a compatible JDK for Android.
+- iOS compilation and signing require macOS and Xcode. I can write the shared app
+  here, but cannot produce or validate a native iPhone build solely on this PC.
+- I can implement code, tests, build scripts, and setup instructions. Actual build
+  and device-test completion depends on installed toolchains and accessible devices.
+- Public store releases require the relevant developer accounts, signing setup,
+  store assets, and submission. These are separate from creating local test builds.
+
+9. ACCEPTANCE CHECKS
+- Catalogue contains exactly one entry for each supported National dex number,
+  with no missing numbers, alternate-form duplicates, or ordering errors.
+- Initial catalogue has 1,025 entries and 35 boxes; #30 is in Box 1, #31 in Box 2,
+  #1020 in Box 34, and #1021-1025 in Box 35.
+- Generation, name/number search, and caught-status filters work together without
+  moving species into different boxes. Clearing filters restores the full list.
+- Clicking toggles exactly once; Ctrl+click opens details without toggling.
+- Double-click and double-tap open details without toggling or saving transient
+  caught changes. Test slow taps, fast taps on different species, and cancellation.
+- Mobile tap toggles once; long-press opens details without toggling; scrolling
+  does not toggle. The visible Details action also works with accessibility tools.
+- Phone layouts fit without horizontal scrolling, respect screen safe areas, and
+  preserve box position when rotating or returning from details.
+- Caught status survives app closure and reopening; total and filtered counts agree.
+- Export/import round trip preserves the collection; invalid imports leave it intact.
+- A desktop backup imports on mobile and a mobile backup imports on desktop.
+- Normal/shiny imagery is correctly labelled, and missing assets have fallbacks.
+- Regional selection updates form-specific information without adding box entries
+  or changing caught totals. Switch badges update with the form; test version
+  exclusives, transfer-only availability, and unknown records. No old-game badges.
+- Build recommendations identify their game, format, source, and review date.
+- The installed app opens from its shortcut and works offline for the catalogue
+  and caught tracking. Missing online details do not prevent collection use.
+
+10. SCOPE AND DEFAULTS
+- Target platforms: Android and iPhone mobile apps plus Windows desktop. Prioritize
+  phone usability. Start builds on Windows and Android using this PC; complete iOS
+  packaging and validation with macOS/Xcode access. macOS/Linux desktop are future
+  extensions, not required for the initial release.
+- One local collection per installation, with manual backup transfer initially.
+- The user has a MacBook. Transfer the shared project there later for iOS setup,
+  builds, and device testing; no complete rewrite is needed.
+- No separate form tracking, shiny-caught checklist, account, cloud sync, trading,
+  or automatic connection to a Pokemon game in the first release.
+- Future additions can include multiple save profiles and per-game collections.
+- Before implementing curated builds, choose the first game/battle format to
+  support; the rest of the tracker can be built independently of that choice.
+
+11. SOURCES
+Official National Pokedex (catalogue currently lists 1-1025):
+https://www.pokemon.com/us/pokedex/
+
+Official Pecharunt entry (#1025):
+https://www.pokemon.com/uk/pokedex/pecharunt
+
+PokéAPI documentation (species, generations, stats, abilities, items, and sprites):
+https://pokeapi.co/docs/v2
+
+Tauri 2 supported desktop and mobile platforms:
+https://v2.tauri.app/
+
+Windows, Android, and iOS build prerequisites:
+https://v2.tauri.app/start/prerequisites/
+
+Platform packaging and distribution:
+https://v2.tauri.app/distribute/
+
+Pokemon HOME supported games and connectivity:
+https://home.pokemon.com/en-us/move/
+https://www.nintendo.com/en-gb/Support/Purchases-Subscriptions/Games/Pokemon-HOME-FAQ-1728294.html
+
+Pokemon HOME compatibility indicators:
+https://support.pokemon.com/hc/en-us/articles/360039592832-How-can-I-tell-which-games-I-can-transfer-my-Pok%C3%A9mon-to-in-Pok%C3%A9mon-HOME
+
+12. IMPLEMENTATION PROGRESS - FIRST BUILD, 5 SEPTEMBER 2026
+- Shared React/TypeScript interface implemented with a Tauri 2 native shell.
+- All 1,025 species and 35 HOME-style boxes implemented with generation/status
+  filters, search, navigation, overview, and responsive desktop/phone layouts.
+- Caught toggles, double-press details, undo, browser saves, recovery backup, and
+  validated JSON backup merge/replace implemented. Native save code is written
+  but has not been compiled or tested on a native platform yet.
+- 1,085 species/form records and 2,170 normal/shiny sprites bundled locally.
+  Details include regional selectors, form stats/types/abilities, and family links.
+- Requested Switch badge labels implemented; compatibility records still need
+  verification. Badges explicitly show unknown status. Competitive builds and
+  detailed evolution items/conditions remain pending.
+- Automated catalogue, save, and interaction tests added. Browser testing covers
+  reload persistence, regional details, phone layout, filtering, and the final box.
+- Native toolchains were not found on this PC. Windows/Android packages, native
+  backup flows, and iOS builds on the user's MacBook remain to be validated.
+- This is a working development preview, not a finished installed mobile release.
+  Run npm run dev and open http://127.0.0.1:1420. See README.md for setup details.
+
+13. IMPLEMENTATION PROGRESS - GAME AVAILABILITY, 5 SEPTEMBER 2026
+- Replaced placeholder badges with support data for all 1,082 tracked forms across
+  10 individual games, grouped as L P/E, SW/SH, BD/SP, PLA, S/V, and LZA.
+- Available and unavailable forms have distinct check/cross badges. Tap a badge
+  for support details, Pokédex/DLC context, relevant transfer notes, and sources.
+- Regional selection updates the badges and any open explanation immediately.
+  Version-exclusive encounters are distinguished from game compatibility.
+- Added HOME restrictions for Let's Go, Legends: Z-A, Spinda, and Nincada.
+- Data uses a pinned PKHeX table revision with source dates and checksums, and
+  form types are cross-checked against PokéAPI. Unknown data stays unknown.
+- Removed costume Pikachu, Totem Raticate, and Zen-mode Darmanitan from the
+  regional references. Existing species-level caught records remain compatible.
+- 45 tests pass, with desktop and phone-width browser checks completed.
+- Detailed catch locations, comprehensive encounter exclusives, and event schedules
+  are separate future work. See docs/availability-data.md for data provenance.
