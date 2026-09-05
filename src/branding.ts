@@ -6,9 +6,9 @@ export const APP_NAME = "Dexkeeper";
 export const TAGLINE = "YOUR LIVING DEX";
 
 export const AUTHOR = "Rafiur Rahman";
-// Set this to the portfolio address to turn the credit into a link. Left empty
-// it renders as plain text rather than a dead link.
-export const PORTFOLIO_URL = "";
+// Turns the footer credit into a link. Left empty it renders as plain text
+// rather than a dead link.
+export const PORTFOLIO_URL = "https://www.rafiurrahman.com";
 
 // Shown in the footer of every view. One sentence per idea, so it stays
 // readable at small sizes.

@@ -8,7 +8,7 @@ A mobile-first personal living-dex tracker. Unofficial, and not associated with 
 - Windows: installed from the NSIS bundle, or run `src-tauri/target/release/pokemon-tracker.exe`
 - Local preview: see below
 
-The web build and the desktop app keep separate collections — browser storage
+The web build and the desktop app keep separate collections: browser storage
 versus a file on disk. They do not sync; use the backup export/import to move
 progress between them.
 
