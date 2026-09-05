@@ -2461,33 +2461,55 @@ select:focus-visible {
   outline-color: #8353c6;
 }
 
-/* First-run introduction. */
+/* First-run introduction. Two columns on a desktop width so it reads as a
+   short overview rather than a long scroll. */
 .intro-body {
-  padding: 22px 24px 24px;
+  padding: 24px 26px 22px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
-.intro-body dl {
+.intro-lead {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 62ch;
+}
+.intro-points {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 30px;
 }
-.intro-body dt {
+.intro-points dt {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
-.intro-body dd {
+.intro-points dd {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.65;
+  font-size: 11.5px;
+  line-height: 1.6;
   color: var(--muted);
 }
-.intro-body .primary {
-  align-self: flex-start;
+.intro-points a {
+  color: var(--violet);
+}
+.intro-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.intro-foot .source-note {
+  margin: 0;
+  max-width: 62ch;
+}
+.intro-foot .primary {
+  flex-shrink: 0;
   padding: 11px 20px;
   border-radius: 8px;
   color: #fff;
@@ -2497,28 +2519,16 @@ select:focus-visible {
   .intro-body {
     padding: 18px 16px 20px;
   }
-  .page-footer .footer-meta {
+  .intro-points {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .intro-foot {
     flex-direction: column;
-    gap: 6px;
+    align-items: stretch;
   }
 }
-/* Account controls, only rendered when sync is configured. */
-.sync-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-  margin-top: 4px;
-}
-.sync-panel p {
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-.sync-panel b {
-  color: var(--ink);
-}
+
 /* Standalone legal pages. These load without the app bundle, so they only rely
    on the palette tokens above. */
 .legal {
@@ -2582,4 +2592,24 @@ select:focus-visible {
   border-top: 1px solid var(--border);
   font-size: 11px;
   color: var(--muted);
+}
+/* Account controls in Settings, only rendered when sync is configured. */
+.sync-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin: 4px 0 18px;
+}
+.sync-panel p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.sync-panel b {
+  color: var(--ink);
+}
+.sync-panel a {
+  color: var(--violet);
 }

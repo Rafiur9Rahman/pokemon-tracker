@@ -1078,56 +1078,83 @@ export default function App() {
         </Modal>
       )}
       {intro && (
-        <Modal title={`Welcome to ${APP_NAME}`} onClose={closeIntro}>
+        <Modal title={`Welcome to ${APP_NAME}`} onClose={closeIntro} wide>
           <div className="intro-body">
-            <p className="modal-intro">
+            <p className="intro-lead">
               A living dex tracker: one slot for every species, so you can see
               at a glance what you still need and where it belongs.
             </p>
-            <dl>
-              <dt>Mark what you have caught</dt>
-              <dd>
-                Tap or click a Pokémon to mark it caught, and again to clear it.
-                Use undo if you slip. With the keyboard, Space toggles.
-              </dd>
-              <dt>Boxes match your game</dt>
-              <dd>
-                All 1,025 species sit in National Pokédex order across 35 boxes
-                of 30, the same layout as Pokémon HOME, so a box here is the box
-                you are filling in your own game.
-              </dd>
-              <dt>Look closer</dt>
-              <dd>
-                Hold a Pokémon, Ctrl+click it, press Enter, or use the Details
-                button to see stats, abilities, its evolution family, and both
-                normal and shiny artwork. Regional forms live inside the details
-                for that species.
-              </dd>
-              <dt>Switch game badges</dt>
-              <dd>
-                Each form shows which Switch games support it. Supported means
-                the game knows that Pokémon, not that you can catch it there.
-                Tap a badge for Pokédex context, transfer limits and sources.
-              </dd>
-              <dt>Find things quickly</dt>
-              <dd>
-                Search by name or number, and filter by generation or by caught
-                and missing, without losing anyone&rsquo;s place in the boxes.
-              </dd>
-              <dt>Your collection stays yours</dt>
-              <dd>
-                Everything is saved on this device, with no account and no sync.
-                Export a backup from Settings to move it somewhere else. It all
-                works offline.
-              </dd>
+            {/* Grouped in divs so each heading stays with its text when the
+                list becomes two columns. */}
+            <dl className="intro-points">
+              <div>
+                <dt>Mark what you have caught</dt>
+                <dd>
+                  Tap to mark caught, tap again to clear. Undo if you slip, or
+                  press Space from the keyboard.
+                </dd>
+              </div>
+              <div>
+                <dt>Boxes match your game</dt>
+                <dd>
+                  All 1,025 species in National Pokédex order across 35 boxes of
+                  30, the same layout as Pokémon HOME.
+                </dd>
+              </div>
+              <div>
+                <dt>Look closer</dt>
+                <dd>
+                  Hold, Ctrl+click, press Enter or use Details for stats,
+                  abilities, evolutions and shiny art. Regional forms live there
+                  too.
+                </dd>
+              </div>
+              <div>
+                <dt>Switch game badges</dt>
+                <dd>
+                  Which Switch games support each form. Supported means the game
+                  knows that Pokémon, not that you can catch it there.
+                </dd>
+              </div>
+              <div>
+                <dt>Find things quickly</dt>
+                <dd>
+                  Search by name or number, and filter by generation or by
+                  caught and missing.
+                </dd>
+              </div>
+              <div>
+                <dt>Your collection stays yours</dt>
+                <dd>
+                  {syncConfigured ? (
+                    <>
+                      Saved on this device and works offline. Sign in from
+                      Settings to sync it across your devices, or stay local and
+                      export a backup instead. See the{" "}
+                      <a href="/privacy" target="_blank" rel="noreferrer">
+                        privacy policy
+                      </a>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Saved on this device, with no account needed. Export a
+                      backup from Settings to move it elsewhere. It all works
+                      offline.
+                    </>
+                  )}
+                </dd>
+              </div>
             </dl>
-            <p className="source-note">
-              {APP_NAME} is unofficial and not associated with Nintendo,
-              Creatures Inc., GAME FREAK or The Pokémon Company.
-            </p>
-            <button className="primary" onClick={closeIntro}>
-              Start collecting
-            </button>
+            <div className="intro-foot">
+              <p className="source-note">
+                {APP_NAME} is unofficial and not associated with Nintendo,
+                Creatures Inc., GAME FREAK or The Pokémon Company.
+              </p>
+              <button className="primary" onClick={closeIntro}>
+                Start collecting
+              </button>
+            </div>
           </div>
         </Modal>
       )}
@@ -1137,8 +1164,11 @@ export default function App() {
             <ShieldCheck size={34} />
             <h3>Keep your collection safe</h3>
             <p>
-              Your progress is saved on this device. Export a backup to transfer
-              it to another device. Automatic sync is not enabled.
+              {syncConfigured
+                ? account
+                  ? "Your progress is saved on this device and synced to your account."
+                  : "Your progress is saved on this device. Sign in to sync it across devices, or export a backup to move it yourself."
+                : "Your progress is saved on this device. Export a backup to transfer it to another device. Automatic sync is not enabled."}
             </p>
             <button
               className="secondary"
@@ -1149,6 +1179,16 @@ export default function App() {
             >
               <Info size={17} /> Show the introduction again
             </button>
+            <button className="primary" onClick={doExport}>
+              <Download size={17} /> Export collection
+            </button>
+            <button
+              className="secondary"
+              onClick={() => uploadRef.current?.click()}
+            >
+              <Upload size={17} /> Import a backup
+            </button>
+            <hr />
             {syncConfigured && (
               <div className="sync-panel">
                 {account ? (
@@ -1200,16 +1240,6 @@ export default function App() {
                 )}
               </div>
             )}
-            <button className="primary" onClick={doExport}>
-              <Download size={17} /> Export collection
-            </button>
-            <button
-              className="secondary"
-              onClick={() => uploadRef.current?.click()}
-            >
-              <Upload size={17} /> Import a backup
-            </button>
-            <hr />
             <h3>About this first build</h3>
             <p>
               All 1,025 species, regional references, stats, and normal/shiny
