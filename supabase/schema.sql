@@ -70,3 +70,8 @@ $$;
 
 revoke all on function public.delete_own_account() from public, anon;
 grant execute on function public.delete_own_account() to authenticated;
+
+-- PostgREST caches the schema, so a newly created function can still 404 until
+-- it reloads. This asks it to, which makes the file safe to paste and use
+-- immediately rather than waiting.
+notify pgrst, 'reload schema';

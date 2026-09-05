@@ -1346,6 +1346,9 @@ export default function App() {
                     "Account deleted. Your collection is still on this device.",
                   );
                 } catch (e) {
+                  // Leaving this on "Deleting…" made a failure look like a hang.
+                  setSyncState("");
+                  setSettings(true);
                   setError(
                     `Could not delete the account: ${(e as Error).message}`,
                   );

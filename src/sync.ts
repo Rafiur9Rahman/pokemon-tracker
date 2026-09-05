@@ -104,8 +104,16 @@ export async function push(collection: Collection) {
 export async function deleteAccount() {
   const supabase = await client();
   const { error } = await supabase.rpc("delete_own_account");
-  if (error) throw new Error(error.message);
-  await supabase.auth.signOut();
+  if (error)
+    throw new Error(
+      error.message.includes("Could not find the function")
+        ? "The database is missing delete_own_account. Run supabase/schema.sql in the SQL editor."
+        : error.message,
+    );
+  // The account is gone, so the token is already dead. A normal sign-out would
+  // try to revoke it on the server and fail; clearing the local session is both
+  // sufficient and the only thing that can still succeed.
+  await supabase.auth.signOut({ scope: "local" }).catch(() => {});
 }
 
 // Merge whatever is on the server into what is here, then send the result back
