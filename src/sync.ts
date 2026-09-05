@@ -6,12 +6,20 @@
 // same mergeCollections the backup import uses, which resolves per species by
 // whichever decision is newer. That makes the order changes arrive in
 // irrelevant, so there is no conflict handling to get wrong.
+import { isTauri } from "@tauri-apps/api/core";
 import { mergeCollections, parseCollection, type Collection } from "./domain";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const syncConfigured = Boolean(url && anonKey);
+
+// Sync is deliberately off in the desktop app, even when the keys are present.
+// OAuth cannot complete inside the Tauri webview: Google refuses sign-in from
+// embedded webviews, and redirecting back to a tauri:// origin is not something
+// a provider will do. Showing sign-in buttons that cannot work would be worse
+// than not showing them. Lifting this needs the system browser plus a deep link
+// back into the app, which is its own piece of work.
+export const syncConfigured = Boolean(url && anonKey) && !isTauri();
 
 export type SyncProvider = "github" | "google";
 

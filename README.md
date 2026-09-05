@@ -60,7 +60,7 @@ See [docs/colour-and-contrast.md](docs/colour-and-contrast.md).
 - Persistent view preferences, accessible large-text list mode and mobile system Back navigation.
 - Backup export/import through the native file dialog. The browser path works and is covered by tests; the desktop app takes a different route and is untested.
 - The species details panel still shows a "recommendations are coming" placeholder. Either finish the builds work or reword it as a deliberate scope statement.
-- Optional cloud sync: the code is written but the Supabase project is not set up, so it is inactive. See [docs/sync-setup.md](docs/sync-setup.md).
+- Optional cloud sync on the web, once the Supabase environment variables are set. See [docs/sync-setup.md](docs/sync-setup.md). Sync is off in the desktop app by design: OAuth cannot complete inside the Tauri webview, so it needs the system browser and a deep link back.
 
 ## Native development
 

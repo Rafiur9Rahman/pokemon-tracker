@@ -75,8 +75,14 @@ device, fully offline. Sync cannot break that path.
   Rust tests; the sign-in and sync round trip is unverified. Expect to debug it.
 - Free Supabase projects pause after inactivity, which can make the first
   request slow or fail. Check before relying on it.
-- Not done yet: account deletion, and desktop sign-in (Tauri needs the system
-  browser plus a deep link back). Do desktop after the web flow is proven.
+- DESKTOP SYNC IS DELIBERATELY OFF, in code, not by configuration:
+  syncConfigured in src/sync.ts is false whenever isTauri() is true. OAuth
+  cannot complete inside the Tauri webview. Google refuses sign-in from
+  embedded webviews, and no provider will redirect back to a tauri:// origin.
+  Showing buttons that cannot work would be worse than showing none. Lifting
+  this needs the system browser plus a deep link back into the app, and that
+  guard in sync.ts is the single place to remove when it is done.
+- Not done yet: account deletion, and desktop sign-in as described above.
 
 OPEN ITEMS (small, not tied to a milestone)
 0. NAME: the app is now Dexkeeper. dexkeeper.app was unregistered when checked
@@ -127,7 +133,9 @@ MILESTONE 2 - BUILD AND TEST THE WINDOWS DESKTOP APP  [DONE]
    handling, and npm run verify:native driving the real window. Both cover
    round-trip, backup rotation, recovery from a corrupt save, refusal of
    invalid data, and survival across a restart.
-4. DONE. Installed from the NSIS bundle and verified as the installed copy:
+4. DONE. Rebuilt and reinstalled on 5 September 2026 with the rename, the
+   introduction, the disclaimer, the version 2 save format and the phone
+   navigation fix. Verified as the installed copy:
      app:      %LOCALAPPDATA%\Pokemon Tracker\pokemon-tracker.exe
      shortcut: Start Menu > Pokemon Tracker
      saves to: %APPDATA%\com.rafiu.pokemontracker\collection.json

@@ -37,6 +37,17 @@ const BACKUP = join(DATA_DIR, "collection.backup.json");
 const PORT = 9455;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Version 2 keys each species with its own timestamp; version 1 was a plain
+// list. An older file can still be on disk, so read either shape.
+const caughtFrom = (doc) => {
+  if (doc?.version === 2 && doc.entries)
+    return Object.entries(doc.entries)
+      .filter(([, e]) => e?.c)
+      .map(([id]) => Number(id))
+      .sort((a, b) => a - b);
+  return [...(doc?.caught ?? [])].sort((a, b) => a - b);
+};
 const say = (ok, message) =>
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${message}`);
 let failures = 0;
@@ -96,6 +107,17 @@ async function evaluate(page, fn, ...args) {
   return result.value;
 }
 
+// The welcome dialog appears on a first run and sits over the grid.
+async function dismissIntro(page) {
+  await evaluate(page, () => {
+    const start = [...document.querySelectorAll(".intro-body button")].find(
+      (b) => /start collecting/i.test(b.textContent ?? ""),
+    );
+    start?.click();
+  });
+  await wait(300);
+}
+
 async function main() {
   if (!existsSync(EXE))
     throw new Error(`No built executable at ${EXE}. Run: npm run tauri build`);
@@ -120,6 +142,7 @@ async function main() {
   try {
     console.log("\nFirst run: mark a few species caught.");
     let page = await connect();
+    await dismissIntro(page);
     check(
       (await evaluate(
         page,
@@ -157,10 +180,15 @@ async function main() {
     );
     const onDisk = existsSync(SAVE)
       ? JSON.parse(readFileSync(SAVE, "utf8"))
-      : { caught: [] };
+      : {};
+    const stored = caughtFrom(onDisk);
     check(
-      wanted.every((id) => onDisk.caught?.includes(id)),
-      `the file contains the species that were clicked (${onDisk.caught ?? []})`,
+      onDisk.version === 2,
+      `the file is written as version ${onDisk.version}`,
+    );
+    check(
+      wanted.every((id) => stored.includes(id)),
+      `the file contains the species that were clicked (${stored.join(", ")})`,
     );
 
     await page.close();
@@ -170,6 +198,7 @@ async function main() {
     console.log("\nSecond run: the collection should come back.");
     app = startApp();
     page = await connect();
+    await dismissIntro(page);
     const restored = await evaluate(page, () =>
       [...document.querySelectorAll(".pokemon-tile.is-caught")].map((t) =>
         t.getAttribute("aria-label"),
