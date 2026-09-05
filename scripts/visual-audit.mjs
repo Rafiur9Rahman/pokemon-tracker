@@ -176,6 +176,37 @@ const STEPS = [
     },
   },
   {
+    id: "11-mobile-nav",
+    // The drawer was never captured before, which is exactly how a sidebar
+    // that could not scroll to its own Settings button reached production.
+    async run(page) {
+      await openMobileNav(page);
+      await sleep(400);
+      const reach = await page.evaluate(() => {
+        const sidebar = document.querySelector(".sidebar");
+        if (!sidebar || getComputedStyle(sidebar).visibility === "hidden")
+          return null;
+        const items = [...sidebar.querySelectorAll(".nav-item")];
+        const settings = items.find((b) =>
+          /settings/i.test(b.textContent ?? ""),
+        );
+        if (!settings) return { found: false };
+        const r = settings.getBoundingClientRect();
+        const style = getComputedStyle(sidebar);
+        return {
+          found: true,
+          bottom: Math.round(r.bottom),
+          viewport: window.innerHeight,
+          visibleWithoutScrolling: r.bottom <= window.innerHeight + 1,
+          scrollable: /auto|scroll/.test(style.overflowY),
+          scrollHeight: sidebar.scrollHeight,
+          clientHeight: sidebar.clientHeight,
+        };
+      });
+      return reach;
+    },
+  },
+  {
     id: "10-footer",
     // The disclaimer sits below the fold, and only what is on screen gets
     // measured, so scroll it into view before judging it.
@@ -254,7 +285,23 @@ async function main() {
       }
       if (step.id === "06-box-overview" || step.id === "07-settings")
         await openMobileNav(page);
-      await step.run(page);
+      const stepResult = await step.run(page);
+      if (stepResult && step.id.startsWith("11")) {
+        if (!stepResult.found) {
+          notes.push(
+            `${vp.name}/${step.id}: Settings is NOT in the navigation`,
+          );
+        } else {
+          const overflows = stepResult.scrollHeight > stepResult.clientHeight;
+          notes.push(
+            `${vp.name}/${step.id}: Settings ends at ${stepResult.bottom}px of ` +
+              `${stepResult.viewport}px` +
+              (stepResult.visibleWithoutScrolling ? "" : " (below the fold)") +
+              `; sidebar ${overflows ? "overflows" : "fits"} and is ` +
+              `${stepResult.scrollable ? "scrollable" : "NOT SCROLLABLE"}`,
+          );
+        }
+      }
 
       const shot = await page.screenshot();
       writeFileSync(join(OUT, `${vp.name}-${step.id}.png`), shot);

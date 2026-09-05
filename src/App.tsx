@@ -557,7 +557,16 @@ export default function App() {
           <div className="local-note">
             <ShieldCheck size={18} />
             <div>
-              Your collection, your device<small>No account needed.</small>
+              {account
+                ? "Synced to your account"
+                : "Your collection, your device"}
+              <small>
+                {account
+                  ? "Also saved on this device."
+                  : syncConfigured
+                    ? "Sign in from Settings to sync."
+                    : "No account needed."}
+              </small>
             </div>
           </div>
           <button

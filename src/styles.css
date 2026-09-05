@@ -72,10 +72,15 @@ button:active:not(:disabled) {
   inset: 0 auto 0 0;
   background: #fff;
   border-right: 1px solid var(--border);
-  padding: 35px 20px 18px;
+  padding: 35px 20px calc(18px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   z-index: 10;
+  /* Nine generations plus the footer are taller than a phone, and taller than
+     a short desktop window. Without this the bottom of the list, Settings
+     included, simply cannot be reached. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .brand {
   text-decoration: none;
@@ -162,6 +167,13 @@ button:active:not(:disabled) {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  /* The generation list is the only part that should scroll, so Settings and
+     the account note underneath it stay reachable without hunting for them.
+     min-height:0 is what allows a flex child to shrink below its content. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .generation-nav button {
   display: flex;
