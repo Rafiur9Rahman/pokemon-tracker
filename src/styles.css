@@ -2519,3 +2519,67 @@ select:focus-visible {
 .sync-panel b {
   color: var(--ink);
 }
+/* Standalone legal pages. These load without the app bundle, so they only rely
+   on the palette tokens above. */
+.legal {
+  max-width: 74ch;
+  margin: 0 auto;
+  padding: 48px 22px 80px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.legal-back {
+  display: inline-block;
+  margin-bottom: 26px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--violet);
+  text-decoration: none;
+}
+.legal-back:hover {
+  text-decoration: underline;
+}
+.legal h1 {
+  font-size: 30px;
+  letter-spacing: -0.6px;
+  margin-bottom: 6px;
+}
+.legal h2 {
+  font-size: 15px;
+  margin: 34px 0 8px;
+}
+.legal-updated {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 26px;
+}
+.legal-lead {
+  font-size: 14px;
+}
+.legal p {
+  margin-bottom: 12px;
+}
+.legal ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.legal li {
+  margin-bottom: 8px;
+}
+.legal code {
+  font-size: 11px;
+  background: var(--tint-blue);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.legal a {
+  color: var(--violet);
+}
+.legal-footnote {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#102f31" />
+    <meta
+      name="description"
+      content="Privacy policy for Dexkeeper, a personal Pokemon living dex tracker."
+    />
+    <title>Privacy policy · Dexkeeper</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="legal">
+      <a class="legal-back" href="/">Back to Dexkeeper</a>
+      <h1>Privacy policy</h1>
+      <p class="legal-updated">Last updated: 5 September 2026</p>
+
+      <p class="legal-lead">
+        Dexkeeper is a personal, non-commercial tool for tracking which Pokémon
+        you have caught in your own games. By default it collects nothing at
+        all: there is no account, no analytics and no tracking, and your
+        collection never leaves your device. Signing in is optional, and only
+        exists so one collection can follow you between devices.
+      </p>
+
+      <h2>If you never sign in</h2>
+      <p>
+        This is the default, and nothing about you is collected or transmitted.
+      </p>
+      <ul>
+        <li>
+          Your collection is stored by your own browser, under the names
+          <code>pokemon-tracker.collection.v1</code> and
+          <code>pokemon-tracker.collection.v1.backup</code>. A third name,
+          <code>pokemon-tracker.intro.v1</code>, records only that you have
+          already seen the welcome message.
+        </li>
+        <li>
+          In the Windows app the same information is a file in the application
+          data folder on your computer instead.
+        </li>
+        <li>
+          Species data and every sprite are bundled into the app, so browsing
+          the Pokédex makes no requests to anyone.
+        </li>
+        <li>
+          There are no analytics, no advertising, no tracking pixels and no
+          cookies used for tracking.
+        </li>
+      </ul>
+      <p>
+        The site is hosted on Vercel. Like any web server, Vercel processes
+        ordinary request information such as your IP address and browser type in
+        order to serve the page and keep the service running. That happens for
+        every visitor and is not linked to any account.
+      </p>
+
+      <h2>Only if you choose to sign in</h2>
+      <p>
+        Sync is opt-in. It does nothing until you sign in from Settings, and you
+        can use the whole app without ever doing so.
+      </p>
+      <p>Signing in uses GitHub or Google. In that case:</p>
+      <ul>
+        <li>
+          <strong>Account information.</strong> Your email address, an account
+          identifier, and the basic profile details your chosen provider returns
+          when you approve the sign-in. This is handled by Supabase Auth.
+        </li>
+        <li>
+          <strong>Your collection.</strong> A single document recording which
+          species you have marked caught and when each of those decisions was
+          made. That timestamp exists so two devices can be merged correctly. It
+          contains nothing else: no names, no location, no notes, no contacts.
+        </li>
+        <li>
+          <strong>A session token</strong> stored by your browser so you stay
+          signed in.
+        </li>
+      </ul>
+      <p>
+        Data is stored in a Postgres database provided by Supabase, hosted in
+        the European Union. Every row is protected by row level security, which
+        means the database itself enforces that a signed-in person can read and
+        write only their own collection, and nobody else's.
+      </p>
+      <p>
+        Your collection is not sold, shared, or used for advertising or
+        analytics, and it is not used to train anything. It is stored so that it
+        can be given back to you on your other devices.
+      </p>
+
+      <h2>Keeping it, exporting it, deleting it</h2>
+      <ul>
+        <li>
+          <strong>Export.</strong> Settings has an Export option that downloads
+          your whole collection as a JSON file, whether or not you have an
+          account.
+        </li>
+        <li>
+          <strong>Sign out.</strong> Signing out stops syncing immediately. The
+          copy on your device stays where it is.
+        </li>
+        <li>
+          <strong>Local deletion.</strong> Clearing your browser's site data, or
+          using Reset collection in Settings, removes the copy on that device.
+        </li>
+        <li>
+          <strong>Account deletion.</strong> There is not yet a button for this
+          in the app. Email
+          <a class="legal-contact" href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a>
+          and your stored collection and sign-in record will be deleted. A
+          button for this is planned.
+        </li>
+      </ul>
+      <p>
+        Stored collections are kept for as long as the account exists, because
+        the entire purpose of the record is to hand your collection back to you
+        later.
+      </p>
+
+      <h2>Who else is involved</h2>
+      <ul>
+        <li><strong>Vercel</strong> hosts the site.</li>
+        <li>
+          <strong>Supabase</strong> provides the database and the sign-in
+          system, used only once you sign in.
+        </li>
+        <li>
+          <strong>GitHub or Google</strong> confirm who you are, and only the
+          one you choose, and only when you choose it. Their own privacy
+          policies cover what they do at their end.
+        </li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>
+        Dexkeeper is not aimed at children under 13, and no account is needed to
+        use it.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        If this policy changes, the date at the top changes with it. Meaningful
+        changes to what is collected will be noted in the app.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions, or a deletion request:
+        <a class="legal-contact" href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a>.
+      </p>
+
+      <p class="legal-footnote">
+        Dexkeeper is unofficial and is not affiliated with, endorsed by or
+        associated with Nintendo, Creatures Inc., GAME FREAK or The Pokémon
+        Company. Pokémon names, sprites and artwork belong to their respective
+        owners.
+      </p>
+    </main>
+  </body>
+</html>

@@ -981,7 +981,7 @@ export default function App() {
                 locally
               </span>
               <span>
-                Built by{" "}
+                <a href="/privacy">Privacy</a> · Built by{" "}
                 {PORTFOLIO_URL ? (
                   <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer">
                     {AUTHOR}
@@ -1178,7 +1178,11 @@ export default function App() {
                   <>
                     <p>
                       Sign in to use the same collection on another device.
-                      Optional: everything works without an account.
+                      Optional: everything works without an account. See the{" "}
+                      <a href="/privacy" target="_blank" rel="noreferrer">
+                        privacy policy
+                      </a>{" "}
+                      for what signing in stores.
                     </p>
                     <button
                       className="secondary"
