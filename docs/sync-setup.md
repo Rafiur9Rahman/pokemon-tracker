@@ -71,10 +71,23 @@ secret; the service role key is, and this project never uses it.
 
 ## 5. Check it works
 
-1. Sign in on one device and mark a few species.
-2. Sign in on another and confirm they appear.
-3. Un-catch something on one device, sync, and confirm it stays un-caught. This
-   is the case that a naive merge gets wrong.
+Steps 1 to 4 are done and web sign-in is confirmed working. What remains is the
+merge behaviour, which no amount of unit testing fully replaces, because it is
+the case that would lose data quietly rather than loudly.
+
+Worth doing once, by hand, on two real devices:
+
+1. Sign in on both. Mark a few species on the phone, then open the laptop and
+   confirm they arrive.
+2. Now the case that matters. On the laptop, mark something new. **Before it
+   syncs**, on the phone, mark something different. Let both sync. Both catches
+   should survive; neither device should overwrite the other.
+3. Then the harder one. Un-catch a species on the phone and let it sync. Open
+   the laptop, sync, and confirm it stays un-caught rather than coming back.
+   A union merge fails this, which is why each species carries its own
+   timestamp.
+4. Turn off the network on one device, change a few things, come back online,
+   and confirm the changes arrive rather than being discarded.
 
 ## How merging works
 
@@ -98,10 +111,13 @@ release on one device would be undone by the next sync.
 Because of this the server needs no conflict logic at all. It stores a document
 and hands it back.
 
-## Still to do after the dashboard work
+## Still to do
 
-- Wire the sign-in controls into Settings and show sync state in the interface.
-- Account deletion and data export, which matter once you hold people's emails.
-  Export already exists; deletion does not.
-- Desktop sign-in. Tauri needs the system browser plus a deep link back, so it
-  is worth doing after the web flow is proven.
+- Account deletion. It matters now that you hold people's emails, and the
+  privacy policy currently promises deletion by email only. The schema already
+  has `on delete cascade` on the auth user, so this is mostly a confirm dialog
+  and one call.
+- Desktop sign-in. Sync is off in the Tauri app on purpose: OAuth cannot
+  complete inside its webview. It needs the system browser plus a deep link
+  back. The single guard to remove is in `src/sync.ts`, where `syncConfigured`
+  checks `isTauri()`.

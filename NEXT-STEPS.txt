@@ -70,9 +70,13 @@ device, fully offline. Sync cannot break that path.
 - Version 1 saves still load, in both TypeScript and Rust, and upgrade on read.
 - src/sync.ts holds the client. supabase/schema.sql is the SQL to run.
   Settings shows sign-in controls only when sync is configured.
-- WARNING: none of the Supabase path has been executed. There were no
-  credentials to test with. The offline path is covered by 57 JS tests and 9
-  Rust tests; the sign-in and sync round trip is unverified. Expect to debug it.
+- WEB SIGN-IN IS WORKING, confirmed on 5 September 2026. The Supabase project
+  is live, the Vercel environment variables are set, and OAuth completes.
+- NOT YET EXERCISED IN THE REAL WORLD: the two-device merge. The rules are
+  covered by unit tests, but nobody has yet caught something on one device,
+  un-caught it on another and confirmed the release sticks. That is the case
+  that would silently lose data if it were wrong, so it is worth doing by hand
+  once. Steps are in docs/sync-setup.md.
 - Free Supabase projects pause after inactivity, which can make the first
   request slow or fail. Check before relying on it.
 - DESKTOP SYNC IS DELIBERATELY OFF, in code, not by configuration:
