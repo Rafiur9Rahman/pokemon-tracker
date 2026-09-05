@@ -2,6 +2,16 @@
 
 A mobile-first personal National Pokédex tracker. React + TypeScript provide the shared interface; the Tauri 2 shell targets Windows, Android and iOS.
 
+## Where it runs
+
+- Web: https://pokemon-tracker-rho-eight.vercel.app/ (deployed from `main`)
+- Windows: installed from the NSIS bundle, or run `src-tauri/target/release/pokemon-tracker.exe`
+- Local preview: see below
+
+The web build and the desktop app keep separate collections — browser storage
+versus a file on disk. They do not sync; use the backup export/import to move
+progress between them.
+
 ## Run the working preview
 
 Node.js 22 is available on the development PC. From this project folder:
@@ -41,10 +51,12 @@ See [docs/colour-and-contrast.md](docs/colour-and-contrast.md).
 
 - Detailed catch locations, comprehensive version-exclusive acquisition routes and event schedules. Badges now confirm game support; they do not promise a wild encounter or unconditional HOME transfer.
 - Curated game-specific competitive builds, held items, nature/EV/IV recommendations and detailed evolution conditions/items.
-- Native compilation, installation and real Android/iPhone testing. Rust, Windows C++ Build Tools and the Android SDK were not found on this PC during initial setup.
+- Real Android/iPhone testing. The Windows toolchain (Rust, VS 2022 Build Tools, Windows SDK) is now installed and the Windows app builds, installs and saves correctly. The Android SDK/NDK and the Rust android targets are still absent.
 - Native mobile file export/import adapters if the webview does not support the file picker or share/download fallback. Browser import/export is implemented; native file flows need device verification.
 - Native signing, packaging and release configuration. App icon assets are generated for all target platforms.
 - Persistent view preferences, accessible large-text list mode and mobile system Back navigation.
+- Backup export/import through the native file dialog. The browser path works and is covered by tests; the desktop app takes a different route and is untested.
+- The species details panel still shows a "recommendations are coming" placeholder. Either finish the builds work or reword it as a deliberate scope statement.
 - Optional cloud sync (currently each installation has its own collection).
 
 ## Native development
@@ -110,7 +122,8 @@ Pokémon names and artwork belong to their respective owners. This is an unoffic
 - Automated tests cover catalogue completeness, all bundled images, box boundaries, combined filters, backup validation/recovery, and press handling. Rust tests cover the native save: round-trip, backup rotation, recovery from a corrupt save, and refusal of invalid data.
 - Manual browser checks cover caught persistence across reload, Alolan Raichu's images/types/stats, and phone-width generation filtering.
 - Browser responsive checks do not substitute for native device tests.
-- The availability update passes 45 tests. Browser checks verify regional form badge changes, explanations and a phone-width panel without horizontal overflow.
-- The colour pass is verified by `npm run audit`: all 1,015 rendered text elements meet WCAG AA across 18 desktop and phone states, on both the development server and the production build, with no sideways scrolling and six distinct stat-bar colours.
+- 42 JavaScript tests and 8 Rust tests pass. Browser checks verify regional form badge changes, explanations and a phone-width panel without horizontal overflow.
+- The colour pass is verified by `npm run audit`: all 1,015 rendered text elements meet WCAG AA across 18 desktop and phone states, on the development server, the production build and the deployed site, with no sideways scrolling and six distinct stat-bar colours.
+- The Windows app is verified by `npm run verify:native`, run against both the build output and the installed copy: a fresh install starts empty, Rust writes the save, the file holds what was clicked, and the collection survives a restart.
 
 See `pokemon-tracker-plan.txt` for the complete phased plan.

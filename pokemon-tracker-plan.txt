@@ -331,3 +331,49 @@ https://support.pokemon.com/hc/en-us/articles/360039592832-How-can-I-tell-which-
 - 45 tests pass, with desktop and phone-width browser checks completed.
 - Detailed catch locations, comprehensive encounter exclusives, and event schedules
   are separate future work. See docs/availability-data.md for data provenance.
+
+14. IMPLEMENTATION PROGRESS - COLOUR PASS AND WINDOWS APP, 5 SEPTEMBER 2026
+- Finished the colour work. The teal/blue/violet palette had only been applied as
+  an override block appended to src/styles.css, so it reached only the selectors
+  it named; 132 colours from the earlier green design were still painted beneath
+  it, mostly in small secondary text, which is also where contrast was worst.
+- Those incidental greens were rotated onto the blue hue at identical saturation
+  and lightness, so tonal relationships are unchanged and only the tint moved.
+  Deliberate greens were kept: grass typing, caught state, supported badges.
+- The override became a token block (--ink, --muted, --green, --violet, --blue,
+  --gold, --alert, tints), and six near-identical greys collapsed into --muted.
+- Added npm run audit. It drives headless Chrome through nine states at desktop
+  and phone widths, blanks every glyph, screenshots again and measures contrast
+  against the actual painted pixels, because CSS alone cannot answer the
+  question once gradients, translucency and sprites overlap. No dependencies:
+  CDP over the Node 22 WebSocket, screenshots decoded with node:zlib.
+- 48 text elements failed WCAG AA before; 1,015 pass now, on the dev server, the
+  production build and the deployed site. No sideways scrolling at either width,
+  six distinct stat bars, 3px violet focus ring.
+- Marked the decorative filler dot in empty slots aria-hidden; screen readers
+  were announcing a stray middle dot.
+- Built the Windows desktop app. Installed Rust 1.98.1, VS 2022 Build Tools with
+  VCTools, and Windows SDK 10.0.26100 on this PC.
+- Separated the native file handling in src-tauri/src/lib.rs from the Tauri
+  commands so it can run against a temporary directory, and covered it with 8
+  Rust tests: round-trip, backup rotation, recovery from a corrupt save, a
+  corrupt save with no backup preserving the file, refusal of invalid data, a
+  refused save leaving the existing collection intact, and no temp file left.
+- Added npm run verify:native, which launches the real executable with WebView2's
+  debugging port open, clicks real tiles, reads the file Rust wrote, restarts the
+  app and checks the collection came back. It snapshots and restores any existing
+  save, so a run never costs a collection. Verified against both the build output
+  and the copy installed from the NSIS bundle.
+- Fixed a config mismatch that would have produced a blank dev window: devUrl
+  said http://localhost:1420 but npm run dev binds vite to 127.0.0.1 only, and on
+  Windows localhost usually resolves to ::1 first.
+- Removed double-press-to-open-details. It delayed every single press by 300ms
+  while waiting to see whether a second press was coming, and that press is the
+  app's most common action. Long press, Ctrl+click, Enter and the Details button
+  all still open details.
+- Deployed to Vercel from main. The web build and the desktop app keep separate
+  collections; the JSON backup moves progress between them.
+- 42 JavaScript tests and 8 Rust tests pass.
+- Still open: Android and iOS builds, the native file dialog backup path, the
+  recommended-builds placeholder in the details panel, and the large data chunk
+  build warnings. See NEXT-STEPS.txt for the current handover.
