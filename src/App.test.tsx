@@ -21,6 +21,8 @@ vi.mock("./storage", () => ({
 }));
 beforeEach(() => {
   mocks.save.mockClear();
+  // The introduction is first-run only; these tests are about everything else.
+  localStorage.setItem("pokemon-tracker.intro.v1", "1");
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
@@ -117,4 +119,26 @@ it("keyboard Enter opens without toggling and Space toggles once", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
   fireEvent.keyDown(tile, { key: " " });
   await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(1));
+});
+it("shows the introduction on a first visit and remembers it was dismissed", async () => {
+  localStorage.removeItem("pokemon-tracker.intro.v1");
+  await start();
+  const intro = screen.getByRole("dialog", { name: "Welcome to Dexkeeper" });
+  expect(intro).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Start collecting" }));
+  expect(
+    screen.queryByRole("dialog", { name: "Welcome to Dexkeeper" }),
+  ).toBeNull();
+
+  cleanup();
+  await start();
+  expect(
+    screen.queryByRole("dialog", { name: "Welcome to Dexkeeper" }),
+  ).toBeNull();
+});
+it("the footer states that the tracker is unofficial", async () => {
+  await start();
+  expect(
+    screen.getByText(/not affiliated with, endorsed by or associated with/i),
+  ).toBeTruthy();
 });

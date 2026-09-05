@@ -1,6 +1,6 @@
-# Pokémon Tracker / Pokéfolio
+# Dexkeeper
 
-A mobile-first personal National Pokédex tracker. React + TypeScript provide the shared interface; the Tauri 2 shell targets Windows, Android and iOS.
+A mobile-first personal living-dex tracker. Unofficial, and not associated with Nintendo, Creatures Inc., GAME FREAK or The Pokémon Company. React + TypeScript provide the shared interface; the Tauri 2 shell targets Windows, Android and iOS.
 
 ## Where it runs
 
@@ -43,6 +43,9 @@ See [docs/colour-and-contrast.md](docs/colour-and-contrast.md).
 - Keyboard Space toggles, Enter opens details, Escape closes dialogs.
 - Local caught-state persistence, recovery backup, undo, and validated JSON merge/replace import.
 - Desktop/phone responsive views with native dialog focus handling.
+- A first-run introduction explaining the boxes, gestures, badges and backups, re-openable from Settings.
+- A permanent footer disclaimer stating the tracker is unofficial and crediting the data sources.
+- All naming lives in `src/branding.ts`; renaming the app means editing that file.
 - 1,082 species/form records with bundled regular/shiny sprites. Regional variants remain details-only; costume, Totem and battle-mode references are excluded.
 - Form-specific stats, types, abilities, measurements and related-species links.
 - Per-form support for all six mainline Switch game groups, backed by 10 individual-game records per form. Tap a badge for support, DLC/Pokédex context, transfer restrictions and source evidence. No Champions.

@@ -69,6 +69,7 @@ const contrast = (a, b) => {
 };
 
 const STEPS = [
+  { id: "00-welcome", async run() {}, keepIntro: true },
   { id: "01-home", async run() {} },
   {
     id: "02-caught",
@@ -175,6 +176,19 @@ const STEPS = [
     },
   },
   {
+    id: "10-footer",
+    // The disclaimer sits below the fold, and only what is on screen gets
+    // measured, so scroll it into view before judging it.
+    async run(page) {
+      await page.evaluate(() => {
+        document
+          .querySelector(".page-footer")
+          ?.scrollIntoView({ block: "end" });
+      });
+      await sleep(400);
+    },
+  },
+  {
     id: "09-focus-ring",
     async run(page) {
       await page.send("Input.dispatchKeyEvent", {
@@ -218,6 +232,26 @@ async function main() {
     for (const step of STEPS) {
       await page.goto(URL_BASE);
       await page.evaluate(() => new Promise((r) => setTimeout(r, 700)));
+      if (step.keepIntro) {
+        // The browser profile persists across steps, so forget the dismissal
+        // to see the first-run state again.
+        await page.evaluate(() => {
+          try {
+            localStorage.removeItem("pokemon-tracker.intro.v1");
+          } catch {}
+          location.reload();
+        });
+        await sleep(1200);
+      }
+      if (!step.keepIntro) {
+        await page.evaluate(() => {
+          const start = [
+            ...document.querySelectorAll(".intro-body button"),
+          ].find((b) => /start collecting/i.test(b.textContent ?? ""));
+          start?.click();
+        });
+        await sleep(250);
+      }
       if (step.id === "06-box-overview" || step.id === "07-settings")
         await openMobileNav(page);
       await step.run(page);

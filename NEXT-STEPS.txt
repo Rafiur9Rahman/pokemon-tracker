@@ -1,4 +1,4 @@
-POKEMON TRACKER - NEXT STEPS AND HANDOVER
+DEXKEEPER (was Pokefolio) - NEXT STEPS AND HANDOVER
 Saved: 5 September 2026 (updated after milestones 1 and 2, both pushed)
 Project: D:\Programs\Pokemon Tracker
 GitHub: https://github.com/Rafiur9Rahman/pokemon-tracker (private)
@@ -59,6 +59,15 @@ TOOLCHAIN INSTALLED ON THIS PC
   Plugin supports; a 17 or 21 JDK may be needed alongside it.
 
 OPEN ITEMS (small, not tied to a milestone)
+0. NAME: the app is now Dexkeeper. dexkeeper.app was unregistered when checked
+   on 5 September 2026; dexkeeper.com was taken. All naming lives in
+   src/branding.ts. STILL NAMED "Pokemon Tracker" in the native shell:
+   src-tauri/tauri.conf.json productName and the window title, and the binary
+   name in Cargo.toml. Changing those is safe, but DO NOT change the Tauri
+   identifier com.rafiu.pokemontracker: that is the folder holding saved
+   collections, and changing it orphans them.
+0b. PORTFOLIO_URL in src/branding.ts is empty, so the footer credit renders as
+   plain text. Set it to the portfolio address to turn it into a link.
 1. The species details panel shows a placeholder: "Verified recommendations are
    coming in the next phase" (src/App.tsx, the .build-note section). Either
    hide it or reword it as a deliberate scope statement. It currently reads as
@@ -67,8 +76,11 @@ OPEN ITEMS (small, not tied to a milestone)
 2. Backup export/import through the NATIVE file dialog is untested. The browser
    path works and is covered; the desktop app takes a different route through
    exportCollection. Test before relying on a desktop backup.
-3. Portfolio plan, decided: put a screenshot on the portfolio site linking to
-   the live app, rather than embedding it. If it should instead be served from
+3. Portfolio plan, decided: the portfolio gets its own app icon that asks
+   "would you like to visit Dexkeeper", explains what it does, and links out.
+   The two stay separate projects, so no embedding.
+   Note the portfolio sets Cross-Origin-Embedder-Policy: require-corp site-wide
+   for its emulator, which would block a cross-origin iframe anyway. If it should instead be served from
    the user's own domain, use a SUBDOMAIN, not a path: sprite and asset URLs
    are root-absolute (/sprites/..., /assets/...) and vite base is "/", so a
    path rewrite would break them. A subdomain on the existing Vercel project

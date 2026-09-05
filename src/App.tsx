@@ -21,6 +21,25 @@ import {
   Menu,
 } from "lucide-react";
 import data from "./data/catalogue.json";
+const INTRO_KEY = "pokemon-tracker.intro.v1";
+const introSeen = () => {
+  try {
+    return localStorage.getItem(INTRO_KEY) === "1";
+  } catch {
+    // Private windows and blocked site data throw here; showing the
+    // introduction again is a better failure than crashing.
+    return false;
+  }
+};
+import {
+  APP_NAME,
+  AUTHOR,
+  DISCLAIMER,
+  NAME_LEAD,
+  NAME_TAIL,
+  PORTFOLIO_URL,
+  TAGLINE,
+} from "./branding";
 import {
   boxOf,
   boxRange,
@@ -270,6 +289,15 @@ export default function App() {
   const [details, setDetails] = useState<number | null>(null);
   const [overview, setOverview] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [intro, setIntro] = useState(() => !introSeen());
+  function closeIntro() {
+    setIntro(false);
+    try {
+      localStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      // Nothing to do: it will simply be offered again next time.
+    }
+  }
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState("");
   const [undo, setUndo] = useState<Collection | null>(null);
@@ -428,8 +456,9 @@ export default function App() {
             <span />
           </span>
           <span>
-            poké<span className="brand-light">folio</span>
-            <small>YOUR LIVING POKÉDEX</small>
+            {NAME_LEAD}
+            <span className="brand-light">{NAME_TAIL}</span>
+            <small>{TAGLINE}</small>
           </span>
         </a>
         <div className="sidebar-section">WORKSPACE</div>
@@ -896,13 +925,29 @@ export default function App() {
               <i /> Missing <i className="caught" /> Caught
             </span>
           </div>
-          <div className="page-footer">
-            <span>MADE FOR THE COLLECTOR IN YOU</span>
-            <span>
-              {filtered.length.toLocaleString()} Pokémon in this view · Stored
-              locally
-            </span>
-          </div>
+          <footer className="page-footer">
+            <div className="disclaimer">
+              {DISCLAIMER.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+            <div className="footer-meta">
+              <span>
+                {filtered.length.toLocaleString()} Pokémon in this view · Stored
+                locally
+              </span>
+              <span>
+                Built by{" "}
+                {PORTFOLIO_URL ? (
+                  <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer">
+                    {AUTHOR}
+                  </a>
+                ) : (
+                  AUTHOR
+                )}
+              </span>
+            </div>
+          </footer>
         </div>
       </main>
       <input
@@ -988,6 +1033,60 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {intro && (
+        <Modal title={`Welcome to ${APP_NAME}`} onClose={closeIntro}>
+          <div className="intro-body">
+            <p className="modal-intro">
+              A living dex tracker: one slot for every species, so you can see
+              at a glance what you still need and where it belongs.
+            </p>
+            <dl>
+              <dt>Mark what you have caught</dt>
+              <dd>
+                Tap or click a Pokémon to mark it caught, and again to clear it.
+                Use undo if you slip. With the keyboard, Space toggles.
+              </dd>
+              <dt>Boxes match your game</dt>
+              <dd>
+                All 1,025 species sit in National Pokédex order across 35 boxes
+                of 30, the same layout as Pokémon HOME, so a box here is the box
+                you are filling in your own game.
+              </dd>
+              <dt>Look closer</dt>
+              <dd>
+                Hold a Pokémon, Ctrl+click it, press Enter, or use the Details
+                button to see stats, abilities, its evolution family, and both
+                normal and shiny artwork. Regional forms live inside the details
+                for that species.
+              </dd>
+              <dt>Switch game badges</dt>
+              <dd>
+                Each form shows which Switch games support it. Supported means
+                the game knows that Pokémon, not that you can catch it there.
+                Tap a badge for Pokédex context, transfer limits and sources.
+              </dd>
+              <dt>Find things quickly</dt>
+              <dd>
+                Search by name or number, and filter by generation or by caught
+                and missing, without losing anyone&rsquo;s place in the boxes.
+              </dd>
+              <dt>Your collection stays yours</dt>
+              <dd>
+                Everything is saved on this device, with no account and no sync.
+                Export a backup from Settings to move it somewhere else. It all
+                works offline.
+              </dd>
+            </dl>
+            <p className="source-note">
+              {APP_NAME} is unofficial and not associated with Nintendo,
+              Creatures Inc., GAME FREAK or The Pokémon Company.
+            </p>
+            <button className="primary" onClick={closeIntro}>
+              Start collecting
+            </button>
+          </div>
+        </Modal>
+      )}
       {settings && (
         <Modal title="Settings & backups" onClose={() => setSettings(false)}>
           <div className="settings-body">
@@ -997,6 +1096,15 @@ export default function App() {
               Your progress is saved on this device. Export a backup to transfer
               it to another device. Automatic sync is not enabled.
             </p>
+            <button
+              className="secondary"
+              onClick={() => {
+                setSettings(false);
+                setIntro(true);
+              }}
+            >
+              <Info size={17} /> Show the introduction again
+            </button>
             <button className="primary" onClick={doExport}>
               <Download size={17} /> Export collection
             </button>

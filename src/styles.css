@@ -952,15 +952,33 @@ h1 {
 }
 .page-footer {
   border-top: 1px solid #dce1e8;
+  margin-top: 6px;
   padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 10px;
+  color: #9ba2ad;
+}
+.page-footer .disclaimer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 78ch;
+  line-height: 1.65;
+}
+.page-footer .disclaimer p:first-child {
+  font-weight: 600;
+}
+.page-footer .footer-meta {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  font-size: 8px;
-  color: #9ba2ad;
+  flex-wrap: wrap;
 }
-.page-footer > span:first-child {
-  letter-spacing: 1.8px;
+.page-footer a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .icon-button {
   display: inline-flex;
@@ -2441,4 +2459,46 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible {
   outline-color: #8353c6;
+}
+
+/* First-run introduction. */
+.intro-body {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.intro-body dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.intro-body dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.intro-body dd {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.intro-body .primary {
+  align-self: flex-start;
+  padding: 11px 20px;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .intro-body {
+    padding: 18px 16px 20px;
+  }
+  .page-footer .footer-meta {
+    flex-direction: column;
+    gap: 6px;
+  }
 }
