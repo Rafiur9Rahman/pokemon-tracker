@@ -28,19 +28,21 @@ CURRENT STATE
 - Form-specific support, DLC/Pokedex context, selected transfer restrictions,
   and source links. Support does not mean that a Pokemon is catchable there.
 - Availability source provenance documented in docs/availability-data.md.
-- Last full automated run: 42 JavaScript tests plus 8 Rust tests, all passing.
+- Last full automated run: 57 JavaScript tests plus 9 Rust tests, all passing.
   Production build passes; the large data chunk warnings remain and are
   deferred to milestone 7.
 - Contrast is verified by npm run audit against the pixels the browser paints:
-  1,015 text elements meet WCAG AA across 18 states, on the dev server, the
-  production build, and the live Vercel site.
+  1,411 text elements meet WCAG AA across 24 states, on the dev server, the
+  production build, and the live Vercel site. The audit also opens the phone
+  navigation drawer and reports where Settings lands relative to the fold.
 - Colour work is finished and verified. See MILESTONE 1 below and
   docs/colour-and-contrast.md.
 - Windows native build WORKS and its save is verified end to end. Android and
   iOS have still NOT been compiled or verified.
-- The Vercel site and the desktop app keep SEPARATE collections: browser
-  storage versus a file on disk. They do not sync. Move progress between them
-  with the JSON backup export/import in Settings.
+- Signed-in web browsers share one collection through Supabase. The DESKTOP app
+  is not part of that: sync is off there by design (see below), so it keeps its
+  own file. Move progress between web and desktop with the JSON backup
+  export/import in Settings.
 
 WHAT CHANGED MOST RECENTLY (all pushed)
 - Milestone 1, colour: the palette had only been applied as an override block,
@@ -50,6 +52,14 @@ WHAT CHANGED MOST RECENTLY (all pushed)
   tested, the app built, installed and verified as the installed copy.
 - Removed double-press-to-open-details. It delayed every single press by 300ms
   and four other ways to open details already existed.
+- Renamed to Dexkeeper, added a permanent footer disclaimer and a first-run
+  introduction, and published a privacy page at /privacy for Google OAuth.
+- Save format moved to version 2, one timestamp per species, so two devices can
+  merge without either overwriting the other.
+- Sync shipped for the web: Supabase project live, OAuth working, merge tested
+  on two devices.
+- Fixed the phone navigation drawer, which could not scroll to its own Settings
+  button, so there was no route into sign-in on a phone.
 
 TOOLCHAIN INSTALLED ON THIS PC
 - Node 22, Rust 1.98.1 (x86_64-pc-windows-msvc), Visual Studio 2022 Build Tools
@@ -72,11 +82,9 @@ device, fully offline. Sync cannot break that path.
   Settings shows sign-in controls only when sync is configured.
 - WEB SIGN-IN IS WORKING, confirmed on 5 September 2026. The Supabase project
   is live, the Vercel environment variables are set, and OAuth completes.
-- NOT YET EXERCISED IN THE REAL WORLD: the two-device merge. The rules are
-  covered by unit tests, but nobody has yet caught something on one device,
-  un-caught it on another and confirmed the release sticks. That is the case
-  that would silently lose data if it were wrong, so it is worth doing by hand
-  once. Steps are in docs/sync-setup.md.
+- TWO-DEVICE MERGE TESTED on 5 September 2026 on two real devices, and web
+  sign-in confirmed working the same day. The merge rules are additionally
+  covered by unit tests in src/domain.test.ts.
 - Free Supabase projects pause after inactivity, which can make the first
   request slow or fail. Check before relying on it.
 - DESKTOP SYNC IS DELIBERATELY OFF, in code, not by configuration:
@@ -86,7 +94,15 @@ device, fully offline. Sync cannot break that path.
   Showing buttons that cannot work would be worse than showing none. Lifting
   this needs the system browser plus a deep link back into the app, and that
   guard in sync.ts is the single place to remove when it is done.
-- Not done yet: account deletion, and desktop sign-in as described above.
+- ACCOUNT DELETION IS IMPLEMENTED but needs one dashboard step: re-run
+  supabase/schema.sql in the SQL editor. It is safe to re-run, and it adds a
+  delete_own_account() definer function. A browser holding the anon key cannot
+  delete a row from auth.users, and should not be able to, so the deletion runs
+  inside the database and only ever deletes the caller's own id. Until that SQL
+  is run, the Delete account button will return an error.
+- The deletion path is UNTESTED end to end, because testing it means deleting a
+  real account. Try it with a throwaway sign-in before trusting it.
+- Not done yet: desktop sign-in as described above.
 
 OPEN ITEMS (small, not tied to a milestone)
 0. NAME: the app is now Dexkeeper. dexkeeper.app was unregistered when checked
@@ -96,13 +112,11 @@ OPEN ITEMS (small, not tied to a milestone)
    name in Cargo.toml. Changing those is safe, but DO NOT change the Tauri
    identifier com.rafiu.pokemontracker: that is the folder holding saved
    collections, and changing it orphans them.
-0b. PORTFOLIO_URL in src/branding.ts is empty, so the footer credit renders as
-   plain text. Set it to the portfolio address to turn it into a link.
-1. The species details panel shows a placeholder: "Verified recommendations are
-   coming in the next phase" (src/App.tsx, the .build-note section). Either
-   hide it or reword it as a deliberate scope statement. It currently reads as
-   unfinished rather than scoped, which matters because the Vercel URL is
-   intended for a portfolio.
+0b. DONE. PORTFOLIO_URL in src/branding.ts points at rafiurrahman.com, so the
+   footer credit is a link.
+1. DONE. The details panel no longer says recommendations are coming. It now
+   states why there are none: no single best build exists across games and
+   formats, and anything added would carry its game, format and review date.
 2. Backup export/import through the NATIVE file dialog is untested. The browser
    path works and is covered; the desktop app takes a different route through
    exportCollection. Test before relying on a desktop backup.

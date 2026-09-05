@@ -97,6 +97,17 @@ export async function push(collection: Collection) {
   if (error) throw new Error(error.message);
 }
 
+// Removes the account and everything stored for it. The row goes with the user
+// through the cascade, so one call covers both. The copy on this device is left
+// alone: deleting an account is not the same as wanting your collection gone,
+// and the caller decides what to do with it.
+export async function deleteAccount() {
+  const supabase = await client();
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error) throw new Error(error.message);
+  await supabase.auth.signOut();
+}
+
 // Merge whatever is on the server into what is here, then send the result back
 // so both sides agree. Returns the merged collection to save locally.
 export async function reconcile(local: Collection): Promise<Collection> {

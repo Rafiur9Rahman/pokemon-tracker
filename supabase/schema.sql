@@ -46,3 +46,27 @@ alter table public.collections add constraint collections_is_v2
     and (data->>'version') = '2'
     and jsonb_typeof(data->'entries') = 'object'
   );
+
+-- Account deletion.
+--
+-- A browser holding the anon key cannot delete a row from auth.users, and it
+-- should not be able to: that would be a way to delete other people. So the
+-- deletion runs inside the database as a definer function, which can touch
+-- auth.users but only ever deletes the caller's own id. The collections row
+-- goes with it through the on delete cascade above.
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in.';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;

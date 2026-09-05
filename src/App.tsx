@@ -59,6 +59,7 @@ import {
 import { exportCollection, loadCollection, saveCollection } from "./storage";
 import {
   currentUser,
+  deleteAccount,
   onAuthChange,
   reconcile,
   signIn,
@@ -271,10 +272,12 @@ function Details({
         <section className="build-note">
           <BookOpen size={21} />
           <div>
-            <strong>Recommended builds & items</strong>
+            <strong>Base stats only</strong>
             <p>
-              Verified recommendations are coming in the next phase. Nature,
-              EVs, held items, and moves depend on the game and battle format.
+              There is no single best build. Nature, EVs, held items and moves
+              depend on the game and the battle format, and change as those
+              change, so a set shown without that context would be misleading.
+              Anything added here would carry its game, format and review date.
             </p>
           </div>
         </section>
@@ -315,6 +318,7 @@ export default function App() {
   const [undo, setUndo] = useState<Collection | null>(null);
   const [pendingImport, setPendingImport] = useState<Collection | null>(null);
   const [resetConfirm, setResetConfirm] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
   const uploadRef = useRef<HTMLInputElement>(null);
   const current = useRef(collection);
   const queue = useRef(Promise.resolve());
@@ -1222,6 +1226,15 @@ export default function App() {
                     >
                       Sign out
                     </button>
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        setSettings(false);
+                        setDeleteConfirm(true);
+                      }}
+                    >
+                      Delete account…
+                    </button>
                   </>
                 ) : (
                   <>
@@ -1298,6 +1311,54 @@ export default function App() {
               }}
             >
               Replace current collection
+            </button>
+          </div>
+        </Modal>
+      )}
+      {deleteConfirm && (
+        <Modal
+          title="Delete your account?"
+          onClose={() => setDeleteConfirm(false)}
+        >
+          <div className="settings-body">
+            <p>
+              This permanently deletes your account and the collection stored on
+              the server. It cannot be undone.
+            </p>
+            <p>
+              The copy on this device is <b>not</b> deleted, and you can keep
+              using {APP_NAME} without an account. Export a backup first if you
+              want a copy you control.
+            </p>
+            <button className="secondary" onClick={doExport}>
+              <Download size={17} /> Export collection first
+            </button>
+            <button
+              className="danger"
+              onClick={async () => {
+                setDeleteConfirm(false);
+                setSyncState("Deleting…");
+                try {
+                  await deleteAccount();
+                  setAccount(null);
+                  setSyncState("");
+                  setNotice(
+                    "Account deleted. Your collection is still on this device.",
+                  );
+                } catch (e) {
+                  setError(
+                    `Could not delete the account: ${(e as Error).message}`,
+                  );
+                }
+              }}
+            >
+              Delete account and synced data
+            </button>
+            <button
+              className="secondary"
+              onClick={() => setDeleteConfirm(false)}
+            >
+              Keep my account
             </button>
           </div>
         </Modal>

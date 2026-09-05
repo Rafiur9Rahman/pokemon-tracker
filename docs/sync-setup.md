@@ -25,7 +25,12 @@ and run it.
 
 It creates one `collections` row per person, switches on row level security,
 and adds four policies so nobody can read or write a row that is not theirs.
-It also adds a check constraint so only version 2 collections can be stored.
+It also adds a check constraint so only version 2 collections can be stored,
+and a `delete_own_account()` function behind the Delete account button.
+
+The file is safe to re-run, so run it again whenever it changes. **If you set
+Supabase up before account deletion existed, re-run it now**, or that button
+will return an error.
 
 Row level security is the important part. The anon key is public in the
 frontend build by design; RLS is what stops it being useful to anyone else.
@@ -113,10 +118,9 @@ and hands it back.
 
 ## Still to do
 
-- Account deletion. It matters now that you hold people's emails, and the
-  privacy policy currently promises deletion by email only. The schema already
-  has `on delete cascade` on the auth user, so this is mostly a confirm dialog
-  and one call.
+- Test account deletion with a throwaway sign-in. It is implemented and the
+  privacy policy now points at it, but nobody has run it end to end, because
+  doing so means deleting a real account.
 - Desktop sign-in. Sync is off in the Tauri app on purpose: OAuth cannot
   complete inside its webview. It needs the system browser plus a deep link
   back. The single guard to remove is in `src/sync.ts`, where `syncConfigured`
