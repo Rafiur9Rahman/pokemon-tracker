@@ -712,7 +712,7 @@ export default function App() {
                           key={`empty-${i}`}
                           aria-label={s ? "Filtered slot" : "Unused slot"}
                         >
-                          <span>·</span>
+                          <span aria-hidden="true">·</span>
                         </div>
                       ) : (
                         <button

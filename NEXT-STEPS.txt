@@ -1,0 +1,151 @@
+POKEMON TRACKER - NEXT STEPS AND HANDOVER
+Saved: 5 September 2026 (updated after milestone 1)
+Project: D:\Programs\Pokemon Tracker
+GitHub: https://github.com/Rafiur9Rahman/pokemon-tracker (private)
+Branch: main
+
+START HERE NEXT SESSION
+Read this file, README.md, and pokemon-tracker-plan.txt, then inspect git status.
+Milestone 1 is finished; continue with milestone 2 below. Preserve the existing
+collection and design.
+The app uses React + TypeScript + Vite, with a Tauri 2 native shell.
+The same project can be transferred to the MacBook; no full rewrite is needed.
+
+CURRENT STATE
+- Working responsive browser preview, not yet a tested installed native app.
+- All 1,025 species in National Dex order, 35 HOME-style boxes of 30 slots.
+- Search, generation/caught filters, box overview and navigation.
+- Click/tap caught toggle, undo, double press/long press/Ctrl-click details.
+- Local browser saving, recovery, JSON backup export/import with merge/replace.
+- Normal/shiny images, 57 regional forms inside species details, stats, types,
+  abilities and basic evolutionary family links. 1,082 total data records.
+- Switch support badges: L P/E, SW/SH, BD/SP, PLA, S/V, LZA. No Champions.
+- Form-specific support, DLC/Pokedex context, selected transfer restrictions,
+  and source links. Support does not mean that a Pokemon is catchable there.
+- Availability source provenance documented in docs/availability-data.md.
+- Last full automated run: 45 tests passed. Production build passes; the large
+  data chunk warnings remain and are deferred to milestone 7.
+- Colour work is finished and verified. See MILESTONE 1 below and
+  docs/colour-and-contrast.md.
+- Native Windows/Android/iOS builds have NOT been compiled or verified.
+
+LATEST CHANGE / UNSAVED-TO-GITHUB WORK
+- Milestone 1 is complete and committed locally. NOTHING IS PUSHED: you asked to
+  review it first. Run: git -c safe.directory='D:/Programs/Pokemon Tracker' log
+- The colour work reviewed and finished the earlier teal/blue/violet/gold change.
+  The important finding: that change had only been applied as an override block
+  at the end of src/styles.css, so it reached only the selectors it named. 132
+  colours from the earlier green design were still being painted underneath it,
+  mostly in small secondary text, which is also where contrast was worst.
+- Those incidental greens were rotated onto the blue hue at identical saturation
+  and lightness, so tonal relationships are unchanged and only the tint moved.
+  Deliberate greens were kept: grass typing, caught state, supported badges.
+- The palette is now a token block (--ink, --muted, --green, --violet, --blue,
+  --gold, --alert, tints) rather than a list of one-off hex values.
+- A new tool, npm run audit, drives headless Chrome through the app at desktop
+  and phone widths and measures contrast against the pixels actually painted.
+  It has no dependencies; see docs/colour-and-contrast.md.
+- Result: 1,015 rendered text elements meet WCAG AA across 18 states, on both
+  the dev server and the production build. No sideways scrolling at either
+  width, six distinct stat-bar colours, 3px violet focus ring intact.
+- Screenshots of every audited state are written to .cache/audit/ (gitignored).
+
+MILESTONE 1 - FINISH COLOUR POLISH AND SAVE THE CHANGES  [DONE, NOT PUSHED]
+1. DONE. Reused the preview on 1420 and added a live dev server on 1421.
+2. DONE. Reviewed 1440x900 and 390x844 across nine states: box grid, caught
+   tiles, details, shiny/regional tabs, an expanded game note, box overview,
+   settings, an active search filter, and a focused tile.
+3. DONE. All text meets WCAG AA, caught (green) / selected (violet) stay clearly
+   distinct, the focus ring is a 3px violet outline, neither width scrolls
+   sideways, and the six stat bars have six distinct colours.
+4. DONE. 132 leftover greens retinted; the override block became a token block;
+   duplicate secondary greys collapsed into one --muted token.
+5. DONE except the push. Tests (45) and the production build pass; the work is
+   committed locally and deliberately NOT pushed, pending your review.
+Remaining: review the commit, then push it.
+
+MILESTONE 2 - BUILD AND TEST THE WINDOWS DESKTOP APP
+1. Inspect/install the current Tauri prerequisites: Rust, Microsoft C++ build
+   tools, and WebView2 as needed. Follow current official documentation.
+2. Run the Tauri desktop development build and resolve native build issues.
+3. Test native save/reload, recovery, backup export/import, and cancellation.
+   Browser save tests do not prove native saving works.
+4. Produce and install a Windows package; test closing and reopening it.
+Done when: an installed Windows app reliably preserves the collection.
+
+MILESTONE 3 - ANDROID MOBILE APP
+1. Set up the Android SDK, required JDK/NDK and Rust targets per Tauri docs.
+2. Initialise Android support and build on an emulator, then a real phone.
+3. Verify taps, double taps, long presses, scrolling, safe areas, back navigation,
+   keyboard/search, offline sprites, and native save/backup flows.
+4. Produce a test APK. Keep signing credentials out of GitHub.
+Done when: a real Android device can install and use the tracker reliably.
+
+MILESTONE 4 - iPHONE / MACBOOK TRANSFER
+1. Clone the private GitHub repository on the user's MacBook.
+2. Install project dependencies and the current Xcode/Rust/Tauri prerequisites.
+3. Initialise iOS support and configure the user's Apple signing team locally.
+4. Build on an iPhone simulator, then test on a physical iPhone if available.
+5. Verify persistence, touch gestures, safe areas, offline use and backup sharing.
+Done when: the shared app works on iPhone without rewriting its interface.
+Note: repository transfer moves code; move caught progress with JSON backup.
+
+MILESTONE 5 - COMPLETE POKEMON INFORMATION
+1. Add detailed evolution conditions, required items and regional conditions.
+2. Agree the first game and battle format for recommended builds. There is no
+   universal best build across all games, formats and regional forms.
+3. Add sourced recommendations with nature, ability, held item, moves, EVs/IVs,
+   explanation, game/format label and last-reviewed date.
+4. Keep base stats clearly separate from recommended competitive builds.
+Done when: supported builds are useful, sourced and explicitly scoped.
+
+MILESTONE 6 - OPTIONAL CATCH GUIDANCE
+1. Add per-version encounter/exclusive details, routes, evolution-only cases,
+   transfer-only cases and DLC requirements from verified sources.
+2. Keep catch guidance separate from existing compatibility badges.
+3. Do not invent locations or treat event availability as permanent.
+Done when: users can tell both whether a form is usable and how to obtain it.
+
+MILESTONE 7 - RELEASE READINESS
+1. Test a complete collection workflow on each target platform and offline.
+2. Review data/source credits, packaging, icons, accessibility and backup recovery.
+3. Check data freshness; retain pinned provenance and validate catalogue changes.
+4. Address performance only where measurement shows an issue; review large
+   bundled-data build warnings before distribution.
+5. Prepare versioned release builds and installation instructions.
+Done when: tested installers and recovery instructions are ready to share.
+
+SCOPE TO PRESERVE
+- One caught flag per species; regional and shiny images live inside details.
+- Mainline Switch games only, using the agreed short codes above.
+- No account, cloud sync, automatic game connection or separate form checklist
+  is required for the first release. Multiple collections are a future option.
+
+USEFUL COMMANDS (project folder)
+npm install
+npm run dev
+npm run build
+npm test
+npm run audit          (contrast/screenshot audit; needs a preview running)
+npm run tauri dev
+npm run tauri build
+
+KEY FILES
+src/App.tsx - main interface and collection interactions
+src/styles.css - desktop/mobile styles and latest palette
+src/GameBadges.tsx, src/availability.ts - game support interface and lookup
+src/domain.ts, src/storage.ts - collection data and saves
+src/data/ - bundled catalogue and compatibility data
+src-tauri/ - native shell and unverified native save implementation
+scripts/ - data preparation and source validation
+docs/availability-data.md - availability methodology and credits
+docs/colour-and-contrast.md - palette tokens and how npm run audit works
+scripts/visual-audit.mjs, scripts/lib/cdp.mjs, scripts/lib/png.mjs,
+scripts/lib/contrast-probe.mjs - the browser-driving contrast audit
+pokemon-tracker-plan.txt - original phased plan and historical progress
+
+ENVIRONMENT NOTE
+Some shell commands require the approved non-sandbox account on this PC.
+Git may report mixed ownership because the sandbox initialised .git. A scoped
+invocation worked: git -c safe.directory='D:/Programs/Pokemon Tracker' status
+Use that scoped option if required; do not disable ownership checks globally.

@@ -16,7 +16,13 @@ Open http://127.0.0.1:1420. This is the development preview of the shared interf
 ```sh
 npm test
 npm run build
+npm run audit
 ```
+
+`npm run audit` drives a headless browser through the app at desktop and phone
+widths, screenshots nine states into `.cache/audit/`, and measures the contrast
+of every piece of visible text against the pixels actually painted behind it.
+See [docs/colour-and-contrast.md](docs/colour-and-contrast.md).
 
 ## Implemented
 
@@ -86,5 +92,6 @@ Pokémon names and artwork belong to their respective owners. This is an unoffic
 - Manual browser checks cover caught persistence across reload, double-click without changing caught, Alolan Raichu's images/types/stats, and phone-width generation filtering.
 - Browser responsive checks do not substitute for native device tests.
 - The availability update passes 45 tests. Browser checks verify regional form badge changes, explanations and a phone-width panel without horizontal overflow.
+- The colour pass is verified by `npm run audit`: all 1,015 rendered text elements meet WCAG AA across 18 desktop and phone states, on both the development server and the production build, with no sideways scrolling and six distinct stat-bar colours.
 
 See `pokemon-tracker-plan.txt` for the complete phased plan.

@@ -11,7 +11,8 @@
     "data": "node scripts/prepare-data.mjs",
     "availability:fetch": "node scripts/fetch-availability-sources.mjs",
     "availability:build": "node scripts/prepare-availability.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "audit": "node scripts/visual-audit.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
