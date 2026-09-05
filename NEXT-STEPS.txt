@@ -94,14 +94,17 @@ device, fully offline. Sync cannot break that path.
   Showing buttons that cannot work would be worse than showing none. Lifting
   this needs the system browser plus a deep link back into the app, and that
   guard in sync.ts is the single place to remove when it is done.
-- ACCOUNT DELETION IS IMPLEMENTED but needs one dashboard step: re-run
-  supabase/schema.sql in the SQL editor. It is safe to re-run, and it adds a
-  delete_own_account() definer function. A browser holding the anon key cannot
-  delete a row from auth.users, and should not be able to, so the deletion runs
-  inside the database and only ever deletes the caller's own id. Until that SQL
-  is run, the Delete account button will return an error.
-- The deletion path is UNTESTED end to end, because testing it means deleting a
-  real account. Try it with a throwaway sign-in before trusting it.
+- ACCOUNT DELETION WORKS, verified end to end on 5 September 2026 with a
+  throwaway sign-in. The delete_own_account() definer function is live in the
+  database. A browser holding the anon key cannot delete a row from auth.users,
+  and should not be able to, so deletion runs inside the database and only ever
+  deletes the caller's own id; the collections row follows through the cascade.
+  Execute is granted to authenticated only, so an anonymous call is refused at
+  the permission layer.
+- If you ever rebuild the database, re-run supabase/schema.sql. It is safe to
+  re-run and ends with `notify pgrst, 'reload schema'`, without which a newly
+  created function keeps returning 404 while PostgREST's cache is stale. That
+  exact trap cost a debugging session already.
 - Not done yet: desktop sign-in as described above.
 
 OPEN ITEMS (small, not tied to a milestone)

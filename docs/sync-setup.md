@@ -118,9 +118,8 @@ and hands it back.
 
 ## Still to do
 
-- Test account deletion with a throwaway sign-in. It is implemented and the
-  privacy policy now points at it, but nobody has run it end to end, because
-  doing so means deleting a real account.
+- Nothing outstanding here. Sign-in, the two-device merge and account deletion
+  have all been exercised on real devices and a throwaway account.
 - Desktop sign-in. Sync is off in the Tauri app on purpose: OAuth cannot
   complete inside its webview. It needs the system browser plus a deep link
   back. The single guard to remove is in `src/sync.ts`, where `syncConfigured`
