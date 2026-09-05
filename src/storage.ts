@@ -53,16 +53,29 @@ export async function saveCollection(collection: Collection) {
   }
   localStorage.setItem(key, JSON.stringify(collection));
 }
-export async function exportCollection(collection: Collection) {
+// Returns where the backup was written when the app could say, which only the
+// desktop can. The browser hands the file to the download or share sheet and
+// never learns where it landed.
+export async function exportCollection(
+  collection: Collection,
+): Promise<string | null> {
   const text = JSON.stringify(collection, null, 2);
   const name = `pokemon-collection-${new Date().toISOString().slice(0, 10)}.json`;
+  if (isTauri()) {
+    // A `<a download>` click is silently ignored by the desktop webview, so the
+    // file has to be written by Rust or it is not written at all.
+    return await invoke<string>("export_collection", {
+      data: collection,
+      name,
+    });
+  }
   const file = new File([text], name, { type: "application/json" });
   if (navigator.canShare?.({ files: [file] })) {
     await navigator.share({
       files: [file],
       title: "Pokémon collection backup",
     });
-    return;
+    return null;
   }
   const url = URL.createObjectURL(file);
   const a = document.createElement("a");
@@ -70,4 +83,5 @@ export async function exportCollection(collection: Collection) {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  return null;
 }

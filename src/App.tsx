@@ -474,8 +474,12 @@ export default function App() {
   useEffect(() => () => stopLong(), []);
   async function doExport() {
     try {
-      await exportCollection(current.current);
-      setNotice("Backup export opened. Keep a copy somewhere safe.");
+      const path = await exportCollection(current.current);
+      setNotice(
+        path
+          ? `Backup saved to ${path}`
+          : "Backup export opened. Keep a copy somewhere safe.",
+      );
     } catch (e) {
       if ((e as Error).name !== "AbortError")
         setError(`Backup export failed: ${(e as Error).message}`);

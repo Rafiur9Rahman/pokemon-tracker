@@ -1,11 +1,11 @@
 [package]
-name = "pokemon-tracker"
+name = "dexkeeper"
 version = "0.1.0"
-description = "A personal Pokemon collection tracker"
+description = "A personal Pokemon living dex tracker"
 edition = "2021"
 
 [lib]
-name = "pokemon_tracker_lib"
+name = "dexkeeper_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

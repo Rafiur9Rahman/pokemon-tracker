@@ -58,7 +58,6 @@ See [docs/colour-and-contrast.md](docs/colour-and-contrast.md).
 - Native mobile file export/import adapters if the webview does not support the file picker or share/download fallback. Browser import/export is implemented; native file flows need device verification.
 - Native signing, packaging and release configuration. App icon assets are generated for all target platforms.
 - Persistent view preferences, accessible large-text list mode and mobile system Back navigation.
-- Backup export/import through the native file dialog. The browser path works and is covered by tests; the desktop app takes a different route and is untested.
 - The species details panel still shows a "recommendations are coming" placeholder. Either finish the builds work or reword it as a deliberate scope statement.
 - Optional cloud sync on the web, once the Supabase environment variables are set. See [docs/sync-setup.md](docs/sync-setup.md). Sync is off in the desktop app by design: OAuth cannot complete inside the Tauri webview, so it needs the system browser and a deep link back.
 
@@ -75,6 +74,10 @@ npm run verify:native
 `npm run tauri build` produces a standalone
 `src-tauri/target/release/pokemon-tracker.exe` plus an MSI and an NSIS
 installer under `src-tauri/target/release/bundle/`.
+
+`npm run verify:backup` drives the built app through a backup export and
+import, checking the file that lands on disk. Export is written by Rust,
+because a browser-style download is silently ignored by the desktop webview.
 
 `npm run verify:native` proves the built app actually keeps a collection, which
 browser tests cannot: the browser saves to localStorage, the app saves to a file
@@ -125,7 +128,7 @@ Pokémon names and artwork belong to their respective owners. This is an unoffic
 - Automated tests cover catalogue completeness, all bundled images, box boundaries, combined filters, backup validation/recovery, and press handling. Rust tests cover the native save: round-trip, backup rotation, recovery from a corrupt save, and refusal of invalid data.
 - Manual browser checks cover caught persistence across reload, Alolan Raichu's images/types/stats, and phone-width generation filtering.
 - Browser responsive checks do not substitute for native device tests.
-- 42 JavaScript tests and 8 Rust tests pass. Browser checks verify regional form badge changes, explanations and a phone-width panel without horizontal overflow.
+- 57 JavaScript tests and 13 Rust tests pass. Browser checks verify regional form badge changes, explanations and a phone-width panel without horizontal overflow.
 - The colour pass is verified by `npm run audit`: all 1,015 rendered text elements meet WCAG AA across 18 desktop and phone states, on the development server, the production build and the deployed site, with no sideways scrolling and six distinct stat-bar colours.
 - The Windows app is verified by `npm run verify:native`, run against both the build output and the installed copy: a fresh install starts empty, Rust writes the save, the file holds what was clicked, and the collection survives a restart.
 

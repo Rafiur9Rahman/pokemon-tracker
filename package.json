@@ -13,7 +13,8 @@
     "availability:build": "node scripts/prepare-availability.mjs",
     "tauri": "tauri",
     "audit": "node scripts/visual-audit.mjs",
-    "verify:native": "node scripts/verify-native-save.mjs"
+    "verify:native": "node scripts/verify-native-save.mjs",
+    "verify:backup": "node scripts/verify-native-backup.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.115.0",

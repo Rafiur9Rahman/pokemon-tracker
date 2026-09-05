@@ -29,7 +29,7 @@ const arg = (name, fallback) => {
 };
 const EXE = arg(
   "exe",
-  join(process.cwd(), "src-tauri", "target", "release", "pokemon-tracker.exe"),
+  join(process.cwd(), "src-tauri", "target", "release", "dexkeeper.exe"),
 );
 const DATA_DIR = join(process.env.APPDATA ?? "", IDENTIFIER);
 const SAVE = join(DATA_DIR, "collection.json");

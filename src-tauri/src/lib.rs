@@ -50,6 +50,37 @@ fn save_to(dir:&Path,data:&Collection)->Result<(),String>{
  fs::rename(&temp,&main).map_err(|e|e.to_string())?;Ok(())
 }
 
+// A download started by `<a download>` does nothing in the WebView2, and the
+// interface used to report success regardless. Writing the file from Rust is
+// the only way the desktop app can actually produce a backup.
+fn export_to(dir: &Path, data: &Collection, name: &str) -> Result<String, String> {
+ validate(data)?;
+ if name.is_empty() || name.contains('/') || name.contains('\\') || name.contains(':') {
+  return Err("Invalid backup file name.".into());
+ }
+ fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+ let stem = name.strip_suffix(".json").unwrap_or(name);
+ let mut path = dir.join(name);
+ let mut n = 2;
+ // Never overwrite an existing backup: a second export the same day is a new
+ // file, not a replacement for the first.
+ while path.exists() {
+  path = dir.join(format!("{stem} ({n}).json"));
+  n += 1;
+ }
+ let bytes = serde_json::to_vec_pretty(data).map_err(|e| e.to_string())?;
+ fs::write(&path, bytes).map_err(|e| e.to_string())?;
+ Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+fn export_collection(app:tauri::AppHandle,data:Collection,name:String)->Result<String,String>{
+ let dir = app.path().download_dir()
+   .or_else(|_| app.path().document_dir())
+   .map_err(|e|e.to_string())?;
+ export_to(&dir, &data, &name)
+}
+
 #[tauri::command]
 fn load_collection(app:tauri::AppHandle,lock:tauri::State<Mutex<()>>)->Result<Loaded,String>{
  let _guard=lock.lock().map_err(|e|e.to_string())?;
@@ -61,7 +92,7 @@ fn save_collection(app:tauri::AppHandle,data:Collection,lock:tauri::State<Mutex<
  save_to(&app.path().app_data_dir().map_err(|e|e.to_string())?,&data)
 }
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run(){tauri::Builder::default().manage(Mutex::new(())).invoke_handler(tauri::generate_handler![load_collection,save_collection]).run(tauri::generate_context!()).expect("Could not start Pokemon Tracker");}
+pub fn run(){tauri::Builder::default().manage(Mutex::new(())).invoke_handler(tauri::generate_handler![load_collection,save_collection,export_collection]).run(tauri::generate_context!()).expect("Could not start Pokemon Tracker");}
 
 #[cfg(test)]
 mod tests {
@@ -183,6 +214,38 @@ mod tests {
         .unwrap();
         let loaded = load_from(&dir).expect("an older save must not be rejected");
         assert_eq!(ids(&loaded.data.unwrap()), vec![1, 4]);
+    }
+
+    #[test]
+    fn exporting_writes_a_readable_backup() {
+        let dir = scratch("export");
+        let path = export_to(&dir, &collection(&[1, 4]), "backup.json").unwrap();
+        let written: Collection =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert_eq!(ids(&written), vec![1, 4]);
+    }
+
+    #[test]
+    fn a_second_export_does_not_overwrite_the_first() {
+        let dir = scratch("export-twice");
+        let first = export_to(&dir, &collection(&[1]), "backup.json").unwrap();
+        let second = export_to(&dir, &collection(&[2]), "backup.json").unwrap();
+        assert_ne!(first, second, "the second export replaced the first");
+        assert!(fs::metadata(&first).is_ok());
+        assert!(second.contains("(2)"));
+    }
+
+    #[test]
+    fn export_refuses_a_name_that_escapes_the_folder() {
+        let dir = scratch("export-escape");
+        assert!(export_to(&dir, &collection(&[1]), "../escape.json").is_err());
+        assert!(export_to(&dir, &collection(&[1]), "").is_err());
+    }
+
+    #[test]
+    fn export_refuses_an_invalid_collection() {
+        let dir = scratch("export-invalid");
+        assert!(export_to(&dir, &collection(&[9999]), "backup.json").is_err());
     }
 
     #[test]

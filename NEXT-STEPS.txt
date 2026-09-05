@@ -28,7 +28,7 @@ CURRENT STATE
 - Form-specific support, DLC/Pokedex context, selected transfer restrictions,
   and source links. Support does not mean that a Pokemon is catchable there.
 - Availability source provenance documented in docs/availability-data.md.
-- Last full automated run: 57 JavaScript tests plus 9 Rust tests, all passing.
+- Last full automated run: 57 JavaScript tests plus 13 Rust tests, all passing.
   Production build passes; the large data chunk warnings remain and are
   deferred to milestone 7.
 - Contrast is verified by npm run audit against the pixels the browser paints:
@@ -108,21 +108,27 @@ device, fully offline. Sync cannot break that path.
 - Not done yet: desktop sign-in as described above.
 
 OPEN ITEMS (small, not tied to a milestone)
-0. NAME: the app is now Dexkeeper. dexkeeper.app was unregistered when checked
-   on 5 September 2026; dexkeeper.com was taken. All naming lives in
-   src/branding.ts. STILL NAMED "Pokemon Tracker" in the native shell:
-   src-tauri/tauri.conf.json productName and the window title, and the binary
-   name in Cargo.toml. Changing those is safe, but DO NOT change the Tauri
-   identifier com.rafiu.pokemontracker: that is the folder holding saved
-   collections, and changing it orphans them.
+0. NAME: the app is Dexkeeper everywhere now, including the native shell:
+   productName, the window title and the binary (dexkeeper.exe). dexkeeper.app
+   was unregistered when checked on 5 September 2026; dexkeeper.com was taken.
+   Web naming lives in src/branding.ts.
+   THE TAURI IDENTIFIER IS STILL com.rafiu.pokemontracker AND MUST STAY THAT
+   WAY: it names the folder holding saved collections, so changing it orphans
+   every existing save. It is deliberately inconsistent with the app name.
+   Renaming productName created a fresh install, so an older "Pokemon Tracker"
+   entry may still exist in the Start Menu and %LOCALAPPDATA%. Uninstall it
+   from Apps & features; the saves are not stored there and are unaffected.
 0b. DONE. PORTFOLIO_URL in src/branding.ts points at rafiurrahman.com, so the
    footer credit is a link.
 1. DONE. The details panel no longer says recommendations are coming. It now
    states why there are none: no single best build exists across games and
    formats, and anything added would carry its game, format and review date.
-2. Backup export/import through the NATIVE file dialog is untested. The browser
-   path works and is covered; the desktop app takes a different route through
-   exportCollection. Test before relying on a desktop backup.
+2. DONE, and it was broken. A `<a download>` click is silently ignored by the
+   desktop webview, so export wrote nothing while the interface still reported
+   success. Export now goes through a Rust command that writes the file and
+   returns its path, which the notice shows. Verified by npm run verify:backup,
+   which also drives an import. Never overwrites an existing backup: a second
+   export the same day becomes "... (2).json".
 3. Portfolio plan, decided: the portfolio gets its own app icon that asks
    "would you like to visit Dexkeeper", explains what it does, and links out.
    The two stay separate projects, so no embedding.
@@ -162,9 +168,8 @@ MILESTONE 2 - BUILD AND TEST THE WINDOWS DESKTOP APP  [DONE]
      saves to: %APPDATA%\com.rafiu.pokemontracker\collection.json
    Re-check the installed copy after any rebuild with:
      node scripts/verify-native-save.mjs --exe="<path to installed exe>"
-Still untested: backup export/import through the native file dialog. The
-browser path works; the native one may behave differently. Worth doing before
-relying on backups from the desktop app.
+Backup export and import are verified on the installed copy with
+npm run verify:backup.
 
 MILESTONE 3 - ANDROID MOBILE APP
 1. Set up the Android SDK, required JDK/NDK and Rust targets per Tauri docs.
