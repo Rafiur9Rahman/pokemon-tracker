@@ -68,6 +68,13 @@ Rust wrote, restarts the app and checks the collection came back. It snapshots
 and restores any existing save first, so running it never costs you a
 collection. `cargo test` in `src-tauri` covers the same file handling directly.
 
+Pass `--exe` to check an installed copy rather than the build output, since
+"the build works" and "the thing you installed works" are different claims:
+
+```sh
+node scripts/verify-native-save.mjs --exe="%LOCALAPPDATA%\Pokemon Tracker\pokemon-tracker.exe"
+```
+
 Android, after installing its SDK/NDK/JDK toolchain:
 
 ```sh

@@ -20,12 +20,16 @@ import { join } from "node:path";
 import { attach } from "./lib/cdp.mjs";
 
 const IDENTIFIER = "com.rafiu.pokemontracker";
-const EXE = join(
-  process.cwd(),
-  "src-tauri",
-  "target",
-  "release",
-  "pokemon-tracker.exe",
+// Defaults to the build output; --exe points it at an installed copy instead,
+// because "the build works" and "the thing you installed works" are different
+// claims.
+const arg = (name, fallback) => {
+  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
+  return hit ? hit.slice(name.length + 3) : fallback;
+};
+const EXE = arg(
+  "exe",
+  join(process.cwd(), "src-tauri", "target", "release", "pokemon-tracker.exe"),
 );
 const DATA_DIR = join(process.env.APPDATA ?? "", IDENTIFIER);
 const SAVE = join(DATA_DIR, "collection.json");
@@ -101,6 +105,7 @@ async function main() {
   const snapshot = [SAVE, BACKUP]
     .filter(existsSync)
     .map((path) => ({ path, bytes: readFileSync(path) }));
+  console.log(`Verifying: ${EXE}`);
   console.log(
     snapshot.length
       ? `Snapshotted ${snapshot.length} existing save file(s); they will be restored.`
